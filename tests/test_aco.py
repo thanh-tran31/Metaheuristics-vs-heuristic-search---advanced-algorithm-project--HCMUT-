@@ -53,7 +53,7 @@ def reference_distance(grid, start, goal):
     return math.inf
 
 
-# Original implementation retained here for seeded regression checks.
+# Independent sequential baseline using the per-ant seed scheme.
 _REFERENCE_DIAG = sqrt(2)
 
 def _reference_octile(a, b):
@@ -78,7 +78,7 @@ def _reference_neighbors(grid, u):
 def _reference_edge(a, b):
     return (a, b) if a < b else (b, a)
 
-def original_solve(grid, start, goal, *, seed=0, ants=12, rounds=15,
+def reference_solve(grid, start, goal, *, seed=0, ants=12, rounds=15,
           budget=512, alpha=1, beta=2, rho=0.2, stats=None):
     t0 = perf_counter()
     if stats is not None:
@@ -88,12 +88,12 @@ def original_solve(grid, start, goal, *, seed=0, ants=12, rounds=15,
             stats["improvements"].append((perf_counter() - t0, 0))
         return [start]
 
-    rng = Random(seed)
     bonus = Counter()
     best, best_cost = None, float("inf")
-    for _ in range(rounds):
+    for round_index in range(1, rounds + 1):
         deposit = Counter()
-        for _ in range(ants):
+        for ant_index in range(1, ants + 1):
+            rng = Random(f"{seed}:{round_index}:{ant_index}")
             path, seen = [start], {start}
             for _ in range(budget):
                 u = path[-1]
@@ -182,17 +182,19 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(first, solver.solve(GRID, START, GOAL))
         self.assertEqual(GRID, before)
 
-    def test_refactor_matches_original_30_seeds(self):
+    def test_matches_per_ant_seed_baseline_30_seeds(self):
         cases = [(GRID, START, GOAL), ([[0] * 4 for _ in range(4)], (0, 0), (3, 3)),
                  ([[0, 1], [1, 0]], (0, 0), (1, 1))]
         for grid, start, goal in cases:
             for seed in range(30):
                 with self.subTest(seed=seed, grid=grid):
                     kwargs = dict(seed=seed, ants=3, rounds=3, budget=30)
-                    actual = ACOSolver(**kwargs).solve(grid, start, goal)
-                    self.assertEqual(actual, original_solve(grid, start, goal, **kwargs))
-                    if actual is not None:
-                        self.assert_valid_path(grid, start, goal, actual)
+                    sequential = ACOSolver(workers=1, **kwargs).solve(grid, start, goal)
+                    parallel = ACOSolver(workers=10, **kwargs).solve(grid, start, goal)
+                    self.assertEqual(sequential, reference_solve(grid, start, goal, **kwargs))
+                    self.assertEqual(parallel, sequential)
+                    if parallel is not None:
+                        self.assert_valid_path(grid, start, goal, parallel)
 
     def test_all_128_small_maps_reachability(self):
         # Keep start/goal free; check all 2^7 obstacle layouts on the 3x3 grid.
@@ -231,7 +233,7 @@ class SolverTests(unittest.TestCase):
                                   ([[0]], (-1, 0), (0, 0))]:
             with self.assertRaises(ValueError):
                 solve(grid, start, goal)
-        for kwargs in (dict(rho=1.1), dict(beta=-1), dict(ants=1.5), dict(alpha=float("nan")), dict(q=-1), dict(budget=True)):
+        for kwargs in (dict(rho=1.1), dict(beta=-1), dict(ants=1.5), dict(alpha=float("nan")), dict(q=-1), dict(budget=True), dict(workers=0), dict(workers=-1), dict(workers=True), dict(workers=1.5)):
             with self.assertRaises(ValueError):
                 ACOSolver(**kwargs)
 

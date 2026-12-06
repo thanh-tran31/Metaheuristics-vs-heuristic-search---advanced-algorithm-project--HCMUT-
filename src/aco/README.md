@@ -42,6 +42,7 @@ solver = ACOSolver(
     beta=2,       # Mức ảnh hưởng heuristic
     rho=0.2,      # Tỉ lệ bay hơi bonus pheromone
     q=10.0,       # Lượng rải cơ sở: mỗi cạnh nhận q / path_cost
+    workers=10,   # Số luồng worker tối đa
 )
 
 path = solver.solve(grid, start, goal)
@@ -49,7 +50,9 @@ path = solver.solve(grid, start, goal)
 
 `budget` tính cả bước tiến và quay lui. `ants`, `rounds`, `budget` là số nguyên không âm; `alpha`, `beta`, `q` hữu hạn và không âm; `rho` thuộc `[0, 1]`.
 
-Mỗi lần gọi `solver.solve()` khởi tạo lại pheromone và bộ sinh số ngẫu nhiên theo `seed`. Cùng input và cấu hình cho cùng kết quả trong cùng môi trường chạy; các đối tượng giữ cấu hình riêng.
+`workers` là số nguyên dương, mặc định là `10`. Đặt `workers=1` để chạy tuần tự. Số luồng worker tối đa bằng số kiến trong một vòng.
+
+Mỗi lần gọi `solver.solve()` khởi tạo lại pheromone và tạo một bộ sinh số ngẫu nhiên cho từng kiến theo `seed`, số vòng và số thứ tự của kiến. Với cùng đầu vào và các tham số tìm kiếm, thay đổi `workers` vẫn cho cùng kết quả trong cùng môi trường chạy.
 
 Khi benchmark ACO, chạy tối thiểu 30 lần cho mỗi instance với các seed được ghi lại:
 
