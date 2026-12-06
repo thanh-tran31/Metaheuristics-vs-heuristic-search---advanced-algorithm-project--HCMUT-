@@ -10,13 +10,16 @@ import unittest
 
 from src.astar import (
     HEAP_MODES,
+    OPEN_LIST_MODES,
     SQRT2,
     AStarSolver,
     BinaryMinHeap,
     FastIntMinHeap,
     IndexedMinHeap,
+    ListPriorityQueue,
     analyze_heuristic_properties,
     check_admissibility_and_consistency,
+    compare_open_lists,
     compute_heuristic_matrix,
     compute_path_cost,
     get_last_stats,
@@ -123,6 +126,7 @@ class TestAStarContract(unittest.TestCase):
         self.assertIsNone(solve(grid, (0, 0), (2, 1)))
         self.assertIsNone(solve([], (0, 0), (0, 0)))
         self.assertIsNone(solve([[True, 0], [0, 0]], (0, 0), (1, 1)))  # type: ignore[list-item]
+        self.assertIsNone(solve([[False, 0], [0, 0]], (0, 0), (1, 1)))  # type: ignore[list-item]
 
 
 class TestOneBasedHeapDesign(unittest.TestCase):
@@ -144,6 +148,8 @@ class TestOneBasedHeapDesign(unittest.TestCase):
         self.assertEqual(len(heap_std.data), 16)
         self.assertEqual(heap_std.data[1:], slide_values)
         self.assertEqual(heap_fast.data[1:], slide_values)
+        self.assertTrue(heap_std.is_valid())
+        self.assertTrue(heap_fast.is_valid())
 
         # Verify parentIndex = i // 2, leftChildIndex = 2*i, rightChildIndex = 2*i + 1
         self.assertEqual(parent_index(8), 4)
@@ -179,10 +185,40 @@ class TestOneBasedHeapDesign(unittest.TestCase):
         self.assertEqual(heap.pos[3], 1)
         self.assertEqual(len(heap), 3)
         self.assertEqual(heap.decrease_key_count, 1)
+        self.assertTrue(heap.is_valid())
 
         popped = [heap.pop_min() for _ in range(3)]
         self.assertEqual(popped, [(3, 10), (1, 30), (7, 40)])
         self.assertFalse(heap)
+        self.assertTrue(heap.is_valid())
+
+    def test_heap_sentinel_guard_and_open_list_comparison(self) -> None:
+        """Guard negative keys against sentinel loops and verify `compare_open_lists`."""
+        with self.assertRaises(ValueError):
+            FastIntMinHeap().push(-1)
+        with self.assertRaises(ValueError):
+            IndexedMinHeap(5).push_or_decrease(0, -1)
+        with self.assertRaises(IndexError):
+            IndexedMinHeap(5).push_or_decrease(5, 10)
+
+        pq: ListPriorityQueue[int] = ListPriorityQueue()
+        for val in (7, 2, 9, 1, 5):
+            pq.push(val)
+        self.assertEqual([pq.pop() for _ in range(5)], [1, 2, 5, 7, 9])
+
+        grid = [
+            [0, 0, 0, 0, 0, 0],
+            [0, 1, 1, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0],
+            [0, 1, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+        ]
+        results = compare_open_lists(grid, (0, 0), (5, 4))
+        self.assertEqual(tuple(results.keys()), OPEN_LIST_MODES)
+        ref_cost = results["list_pq"].cost
+        for mode, res in results.items():
+            self.assertTrue(is_valid_grid_path(grid, res.path, (0, 0), (5, 4)))
+            self.assertAlmostEqual(res.cost, ref_cost, places=9, msg=mode)
 
     def test_all_heap_modes_match_optimal_cost_and_properties(self) -> None:
         """`fast`, `decrease_key`, and `lazy_tuple` must find identical optimal costs."""

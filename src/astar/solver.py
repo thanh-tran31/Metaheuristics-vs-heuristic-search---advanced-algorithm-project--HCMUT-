@@ -10,10 +10,12 @@ import time
 from .heap import (
     HEAP_MODES,
     MAX_TIE_INT,
+    OPEN_LIST_MODES,
     PRIORITY_SCALE,
     BinaryMinHeap,
     FastIntMinHeap,
     IndexedMinHeap,
+    ListPriorityQueue,
     compute_packing_params,
     pack_priority_key,
 )
@@ -84,7 +86,12 @@ def validate_inputs(
     if not (0 <= sx < width and 0 <= sy < height and 0 <= gx < width and 0 <= gy < height):
         return False, width, height
 
-    if grid[sy][sx] != 0 or grid[gy][gx] != 0:
+    if (
+        type(grid[sy][sx]) is not int
+        or grid[sy][sx] != 0
+        or type(grid[gy][gx]) is not int
+        or grid[gy][gx] != 0
+    ):
         return False, width, height
 
     return True, width, height
@@ -362,8 +369,10 @@ def _run_astar_lazy_tuple(
     weight: float,
     tie_breaking: str,
     t0: float,
+    *,
+    use_list_pq: bool = False,
 ) -> AStarResult:
-    """Baseline A* using textbook 1-based `BinaryMinHeap` with 5-tuples & lazy deletion."""
+    """Baseline A* using 1-based `BinaryMinHeap` (or naive `ListPriorityQueue`) with lazy deletion."""
     sx, sy = start
     gx, gy = goal
     num_cells = width * height
@@ -376,7 +385,9 @@ def _run_astar_lazy_tuple(
 
     g_score[start_idx] = 0.0
     f_start = weight * h_fn(start, goal)
-    open_heap: BinaryMinHeap[tuple[float, float, int, int, float]] = BinaryMinHeap()
+    open_heap: BinaryMinHeap[tuple[float, float, int, int, float]] | ListPriorityQueue[tuple[float, float, int, int, float]] = (
+        ListPriorityQueue() if use_list_pq else BinaryMinHeap()
+    )
     open_heap.push((round(f_start, 12), 0.0, 0, start_idx, 0.0))
 
     expanded_nodes = 0
@@ -462,8 +473,8 @@ class AStarSolver:
             raise ValueError("Heuristic weight must be non-negative.")
         if tie_breaking not in ("high_g", "low_g", "fifo"):
             raise ValueError("tie_breaking must be one of: 'high_g', 'low_g', 'fifo'.")
-        if heap_mode not in HEAP_MODES:
-            raise ValueError(f"heap_mode must be one of: {HEAP_MODES}.")
+        if heap_mode not in OPEN_LIST_MODES:
+            raise ValueError(f"heap_mode must be one of: {OPEN_LIST_MODES}.")
         self._heuristic_spec: str | HeuristicFn = heuristic
         self.heuristic_fn: HeuristicFn = get_heuristic_fn(heuristic)
         self.weight: float = float(weight)
@@ -504,8 +515,8 @@ def solve_with_stats(
         raise ValueError("Heuristic weight must be non-negative.")
     if tie_breaking not in ("high_g", "low_g", "fifo"):
         raise ValueError("tie_breaking must be one of: 'high_g', 'low_g', 'fifo'.")
-    if heap_mode not in HEAP_MODES:
-        raise ValueError(f"heap_mode must be one of: {HEAP_MODES}.")
+    if heap_mode not in OPEN_LIST_MODES:
+        raise ValueError(f"heap_mode must be one of: {OPEN_LIST_MODES}.")
     h_fn = get_heuristic_fn(heuristic)
 
     is_valid, width, height = validate_inputs(grid, start, goal)
@@ -563,7 +574,16 @@ def solve_with_stats(
         )
     else:
         res = _run_astar_lazy_tuple(
-            grid, start, goal, width, height, h_fn, weight, tie_breaking, t0
+            grid,
+            start,
+            goal,
+            width,
+            height,
+            h_fn,
+            weight,
+            tie_breaking,
+            t0,
+            use_list_pq=(heap_mode == "list_pq"),
         )
 
     _STATE.last_stats = res
@@ -590,6 +610,35 @@ def solve(
         tie_breaking=tie_breaking,
         heap_mode=heap_mode,
     ).path
+
+
+def compare_open_lists(
+    grid: Grid,
+    start: Point,
+    goal: Point,
+    *,
+    heuristic: str | HeuristicFn = "octile",
+    weight: float = 1.0,
+    tie_breaking: str = "high_g",
+) -> dict[str, AStarResult]:
+    """Run A* across all Open List structures (`list_pq`, `lazy_tuple`, `decrease_key`, `fast`).
+
+    Designed for testers to verify that switching Open List from an unindexed Priority Queue
+    (`list_pq`) to 1-based Binary Min-Heap variants preserves exact path optimality while
+    comparing runtime, heap operations, peak OPEN size, and stale pops.
+    """
+    return {
+        mode: solve_with_stats(
+            grid,
+            start,
+            goal,
+            heuristic=heuristic,
+            weight=weight,
+            tie_breaking=tie_breaking,
+            heap_mode=mode,
+        )
+        for mode in OPEN_LIST_MODES
+    }
 
 
 def compute_path_cost(path: list[Point] | None) -> float:

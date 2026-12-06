@@ -18,6 +18,49 @@ TIE_BITS: int = 40
 MAX_TIE_INT: int = (1 << TIE_BITS) - 1
 
 HEAP_MODES: tuple[str, ...] = ("fast", "decrease_key", "lazy_tuple")
+OPEN_LIST_MODES: tuple[str, ...] = ("fast", "decrease_key", "lazy_tuple", "list_pq")
+
+
+class ListPriorityQueue(Generic[T]):
+    """Naive Priority Queue backed by an unsorted Python list (O(1) push, O(N) pop).
+
+    Included so testers can directly compare an unindexed Priority Queue against
+    1-based Binary Min-Heap implementations (`BinaryMinHeap`, `IndexedMinHeap`,
+    `FastIntMinHeap`) on identical A* queries.
+    """
+
+    __slots__ = ("data", "heap_ops")
+
+    def __init__(self) -> None:
+        self.data: list[T] = []
+        self.heap_ops: int = 0
+
+    def __len__(self) -> int:
+        return len(self.data)
+
+    def __bool__(self) -> bool:
+        return bool(self.data)
+
+    def push(self, item: T) -> None:
+        """Append `item` in O(1)."""
+        self.data.append(item)
+        self.heap_ops += 1
+
+    def pop(self) -> T:
+        """Scan linearly for the minimum element in O(N) and remove it."""
+        data = self.data
+        if not data:
+            raise IndexError("pop from an empty ListPriorityQueue")
+        best_idx = 0
+        best_item = data[0]
+        for idx in range(1, len(data)):
+            if data[idx] < best_item:  # type: ignore[operator]
+                best_idx = idx
+                best_item = data[idx]
+        self.heap_ops += len(data)
+        data[best_idx] = data[-1]
+        data.pop()
+        return best_item
 
 
 def parent_index(i: int) -> int:
@@ -94,6 +137,16 @@ class BinaryMinHeap(Generic[T]):
             raise IndexError("peek from an empty BinaryMinHeap")
         return self.data[1]
 
+    def is_valid(self) -> bool:
+        """Verify 1-based layout (`data[0] is None`) and min-heap order `data[i // 2] <= data[i]`."""
+        data = self.data
+        if not data or data[0] is not None:
+            return False
+        for i in range(2, len(data)):
+            if data[i] < data[i // 2]:  # type: ignore[operator]
+                return False
+        return True
+
     def push(self, item: T) -> None:
         """Insert `item` at the end and sift up via `parent_idx = i // 2` in O(log N)."""
         data = self.data
@@ -164,8 +217,22 @@ class FastIntMinHeap:
     def __bool__(self) -> bool:
         return len(self.data) > 1
 
+    def is_valid(self) -> bool:
+        """Verify sentinel `data[0] == -1`, non-negative keys, and 1-based min-heap order."""
+        data = self.data
+        if not data or data[0] != -1:
+            return False
+        for i in range(1, len(data)):
+            if data[i] < 0:
+                return False
+            if i >= 2 and data[i] < data[i // 2]:
+                return False
+        return True
+
     def push(self, key: int) -> None:
         """Insert non-negative integer `key` using sentinel sift-up (`i // 2`)."""
+        if key < 0:
+            raise ValueError("FastIntMinHeap keys must be non-negative integers.")
         data = self.data
         i = len(data)
         data.append(key)
@@ -238,8 +305,31 @@ class IndexedMinHeap:
         """Return True in O(1) if `node_idx` is currently in OPEN (`pos[node] >= 1`)."""
         return self.pos[node_idx] != 0
 
+    def is_valid(self) -> bool:
+        """Verify sentinel, 1-based min-heap order, and exact `pos[nodes[i]] == i` bijection."""
+        keys = self.keys
+        nodes = self.nodes
+        pos = self.pos
+        if not keys or keys[0] != -1 or not nodes or nodes[0] != -1 or len(keys) != len(nodes):
+            return False
+        size = len(keys) - 1
+        seen: set[int] = set()
+        for i in range(1, size + 1):
+            key = keys[i]
+            node = nodes[i]
+            if key < 0 or not (0 <= node < len(pos)) or pos[node] != i or node in seen:
+                return False
+            seen.add(node)
+            if i >= 2 and key < keys[i // 2]:
+                return False
+        return sum(1 for slot in pos if slot != 0) == size
+
     def push_or_decrease(self, node_idx: int, key: int) -> bool:
         """Insert `node_idx` or decrease its key in-place in O(log |OPEN|)."""
+        if key < 0:
+            raise ValueError("IndexedMinHeap keys must be non-negative integers.")
+        if not (0 <= node_idx < len(self.pos)):
+            raise IndexError(f"node_idx {node_idx} out of range [0, {len(self.pos)}).")
         existing_idx = self.pos[node_idx]
         if existing_idx == 0:
             idx = len(self.keys)

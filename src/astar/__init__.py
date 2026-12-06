@@ -2,9 +2,11 @@
 
 from .heap import (
     HEAP_MODES,
+    OPEN_LIST_MODES,
     BinaryMinHeap,
     FastIntMinHeap,
     IndexedMinHeap,
+    ListPriorityQueue,
     compute_packing_params,
     left_child_index,
     pack_priority_key,
@@ -32,6 +34,7 @@ from .heuristics import (
 from .solver import (
     AStarResult,
     AStarSolver,
+    compare_open_lists,
     compute_path_cost,
     get_last_stats,
     is_valid_grid_path,
@@ -43,6 +46,7 @@ from .solver import (
 __all__ = [
     "CONSISTENT_HEURISTICS",
     "HEAP_MODES",
+    "OPEN_LIST_MODES",
     "SQRT2",
     "AStarResult",
     "AStarSolver",
@@ -52,10 +56,12 @@ __all__ = [
     "HeuristicAnalysisReport",
     "HeuristicFn",
     "IndexedMinHeap",
+    "ListPriorityQueue",
     "Point",
     "analyze_heuristic_properties",
     "chebyshev_distance",
     "check_admissibility_and_consistency",
+    "compare_open_lists",
     "compute_heuristic_matrix",
     "compute_packing_params",
     "compute_path_cost",
