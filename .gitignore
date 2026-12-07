@@ -23,8 +23,8 @@ htmlcov/
 __pycache__/
 *.pyc
 
-# Generated benchmark artifacts (including earlier CSV exports)
-/experiments/results/**/*.csv
-/experiments/results/**/benchmark_report.md
-/experiments/results/**/metadata.json
-/experiments/results/**/figures/*.svg
+# Local attempt ledgers and large per-record exports
+/experiments/pathfinding_benchmark/result/**/*.sqlite*
+/experiments/pathfinding_benchmark/result/**/attempts.csv
+/experiments/pathfinding_benchmark/result/**/routes.jsonl
+/experiments/pathfinding_benchmark/result/movingai/**/summary_by_case.csv

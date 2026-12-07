@@ -1,0 +1,490 @@
+[
+  {
+    "id": "density-32-1-10:0",
+    "family": "density",
+    "map_path": "density-32-1-10.map",
+    "scenario_path": "density-32-1-10.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-32-1-20:0",
+    "family": "density",
+    "map_path": "density-32-1-20.map",
+    "scenario_path": "density-32-1-20.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-32-1-30:0",
+    "family": "density",
+    "map_path": "density-32-1-30.map",
+    "scenario_path": "density-32-1-30.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-32-2-10:0",
+    "family": "density",
+    "map_path": "density-32-2-10.map",
+    "scenario_path": "density-32-2-10.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-32-2-20:0",
+    "family": "density",
+    "map_path": "density-32-2-20.map",
+    "scenario_path": "density-32-2-20.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-32-2-30:0",
+    "family": "density",
+    "map_path": "density-32-2-30.map",
+    "scenario_path": "density-32-2-30.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-64-1-10:0",
+    "family": "density",
+    "map_path": "density-64-1-10.map",
+    "scenario_path": "density-64-1-10.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-64-1-20:0",
+    "family": "density",
+    "map_path": "density-64-1-20.map",
+    "scenario_path": "density-64-1-20.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-64-1-30:0",
+    "family": "density",
+    "map_path": "density-64-1-30.map",
+    "scenario_path": "density-64-1-30.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC12"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-64-2-10:0",
+    "family": "density",
+    "map_path": "density-64-2-10.map",
+    "scenario_path": "density-64-2-10.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-64-2-20:0",
+    "family": "density",
+    "map_path": "density-64-2-20.map",
+    "scenario_path": "density-64-2-20.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "density-64-2-30:0",
+    "family": "density",
+    "map_path": "density-64-2-30.map",
+    "scenario_path": "density-64-2-30.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "theta-direct-los-32:0",
+    "family": "theta",
+    "map_path": "theta-direct-los-32.map",
+    "scenario_path": "theta-direct-los-32.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC02",
+      "TC10"
+    ],
+    "visibility_witness": [
+      [
+        23,
+        17
+      ],
+      [
+        21,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "v2-barriers-32:0",
+    "family": "barriers",
+    "map_path": "v2-barriers-32.map",
+    "scenario_path": "v2-barriers-32.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC05"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-barriers-32:1",
+    "family": "barriers",
+    "map_path": "v2-barriers-32.map",
+    "scenario_path": "v2-barriers-32.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-barriers-64:0",
+    "family": "barriers",
+    "map_path": "v2-barriers-64.map",
+    "scenario_path": "v2-barriers-64.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-barriers-64:1",
+    "family": "barriers",
+    "map_path": "v2-barriers-64.map",
+    "scenario_path": "v2-barriers-64.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-branching-32:0",
+    "family": "branching",
+    "map_path": "v2-branching-32.map",
+    "scenario_path": "v2-branching-32.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-branching-32:1",
+    "family": "branching",
+    "map_path": "v2-branching-32.map",
+    "scenario_path": "v2-branching-32.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-branching-64:0",
+    "family": "branching",
+    "map_path": "v2-branching-64.map",
+    "scenario_path": "v2-branching-64.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC09"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-branching-64:1",
+    "family": "branching",
+    "map_path": "v2-branching-64.map",
+    "scenario_path": "v2-branching-64.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-clutter-32:0",
+    "family": "clutter",
+    "map_path": "v2-clutter-32.map",
+    "scenario_path": "v2-clutter-32.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC11"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-clutter-32:1",
+    "family": "clutter",
+    "map_path": "v2-clutter-32.map",
+    "scenario_path": "v2-clutter-32.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-clutter-64:0",
+    "family": "clutter",
+    "map_path": "v2-clutter-64.map",
+    "scenario_path": "v2-clutter-64.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC08"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-clutter-64:1",
+    "family": "clutter",
+    "map_path": "v2-clutter-64.map",
+    "scenario_path": "v2-clutter-64.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-corridor-32:0",
+    "family": "corridor",
+    "map_path": "v2-corridor-32.map",
+    "scenario_path": "v2-corridor-32.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC04"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-corridor-32:1",
+    "family": "corridor",
+    "map_path": "v2-corridor-32.map",
+    "scenario_path": "v2-corridor-32.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-corridor-64:0",
+    "family": "corridor",
+    "map_path": "v2-corridor-64.map",
+    "scenario_path": "v2-corridor-64.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC06",
+      "TC07"
+    ],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-corridor-64:1",
+    "family": "corridor",
+    "map_path": "v2-corridor-64.map",
+    "scenario_path": "v2-corridor-64.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": null
+  },
+  {
+    "id": "v2-open-32:0",
+    "family": "open",
+    "map_path": "v2-open-32.map",
+    "scenario_path": "v2-open-32.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC01"
+    ],
+    "visibility_witness": [
+      [
+        2,
+        2
+      ],
+      [
+        29,
+        16
+      ]
+    ]
+  },
+  {
+    "id": "v2-open-32:1",
+    "family": "open",
+    "map_path": "v2-open-32.map",
+    "scenario_path": "v2-open-32.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": [
+      [
+        2,
+        29
+      ],
+      [
+        28,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "v2-open-64:0",
+    "family": "open",
+    "map_path": "v2-open-64.map",
+    "scenario_path": "v2-open-64.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": [
+      [
+        2,
+        2
+      ],
+      [
+        61,
+        32
+      ]
+    ]
+  },
+  {
+    "id": "v2-open-64:1",
+    "family": "open",
+    "map_path": "v2-open-64.map",
+    "scenario_path": "v2-open-64.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": [
+      [
+        2,
+        61
+      ],
+      [
+        60,
+        21
+      ]
+    ]
+  },
+  {
+    "id": "v2-theta-gap-32:0",
+    "family": "theta_gap",
+    "map_path": "v2-theta-gap-32.map",
+    "scenario_path": "v2-theta-gap-32.scen",
+    "scenario_index": 0,
+    "representative_for": [
+      "TC03"
+    ],
+    "visibility_witness": [
+      [
+        20,
+        27
+      ],
+      [
+        20,
+        25
+      ],
+      [
+        23,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "v2-theta-gap-32:1",
+    "family": "theta_gap",
+    "map_path": "v2-theta-gap-32.map",
+    "scenario_path": "v2-theta-gap-32.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": [
+      [
+        26,
+        5
+      ],
+      [
+        23,
+        7
+      ],
+      [
+        20,
+        11
+      ],
+      [
+        21,
+        18
+      ],
+      [
+        20,
+        18
+      ]
+    ]
+  },
+  {
+    "id": "v2-theta-gap-64:0",
+    "family": "theta_gap",
+    "map_path": "v2-theta-gap-64.map",
+    "scenario_path": "v2-theta-gap-64.scen",
+    "scenario_index": 0,
+    "representative_for": [],
+    "visibility_witness": [
+      [
+        13,
+        26
+      ],
+      [
+        6,
+        26
+      ],
+      [
+        2,
+        25
+      ],
+      [
+        2,
+        24
+      ]
+    ]
+  },
+  {
+    "id": "v2-theta-gap-64:1",
+    "family": "theta_gap",
+    "map_path": "v2-theta-gap-64.map",
+    "scenario_path": "v2-theta-gap-64.scen",
+    "scenario_index": 1,
+    "representative_for": [],
+    "visibility_witness": [
+      [
+        2,
+        34
+      ],
+      [
+        4,
+        35
+      ],
+      [
+        5,
+        38
+      ],
+      [
+        8,
+        38
+      ],
+      [
+        8,
+        39
+      ],
+      [
+        11,
+        44
+      ],
+      [
+        11,
+        45
+      ],
+      [
+        13,
+        45
+      ],
+      [
+        13,
+        43
+      ]
+    ]
+  }
+]

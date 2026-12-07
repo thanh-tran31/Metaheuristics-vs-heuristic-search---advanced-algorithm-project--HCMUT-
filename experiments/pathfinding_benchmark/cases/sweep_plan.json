@@ -1,0 +1,94 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "configs": [
+    {
+      "id": "budget1024",
+      "applies_to": [
+        "v2-corridor-64:0",
+        "v2-corridor-64:1"
+      ],
+      "parameters": {
+        "budget": 1024
+      }
+    },
+    {
+      "id": "rounds50",
+      "applies_to": [
+        "v2-branching-32:0",
+        "v2-branching-64:0",
+        "v2-clutter-32:0",
+        "v2-clutter-64:0"
+      ],
+      "parameters": {
+        "rounds": 50
+      }
+    },
+    {
+      "id": "budget2048",
+      "applies_to": [
+        "v2-branching-32:0",
+        "v2-branching-64:0",
+        "v2-clutter-32:0",
+        "v2-clutter-64:0"
+      ],
+      "parameters": {
+        "budget": 2048
+      }
+    },
+    {
+      "id": "ants24",
+      "applies_to": [
+        "v2-branching-32:0",
+        "v2-branching-64:0",
+        "v2-clutter-32:0",
+        "v2-clutter-64:0"
+      ],
+      "parameters": {
+        "ants": 24
+      }
+    },
+    {
+      "id": "ants48",
+      "applies_to": [
+        "v2-branching-32:0",
+        "v2-branching-64:0",
+        "v2-clutter-32:0",
+        "v2-clutter-64:0"
+      ],
+      "parameters": {
+        "ants": 48
+      }
+    }
+  ]
+}
