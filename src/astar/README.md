@@ -1,8 +1,8 @@
 # Module A* (`src/astar`)
 
-Cài đặt thuật toán tìm kiếm **A\* 8 hướng (8-connected)** với khoảng cách **Octile**, quy tắc chống cắt góc vật cản (**no corner-cutting**) và **cấu trúc 1-Based Binary Min-Heap tự cài đặt hoàn toàn** (không dùng `heapq`), tuân thủ đầy đủ quy ước chung của nhóm ([IO_of_Algo_and_Repo_Format.md](../../docs/IO_of_Algo_and_Repo_Format.md)).
+Cài đặt gọn nhẹ thuật toán **A\* 8 hướng (8-connected)** với duy nhất khoảng cách **Octile**, quy tắc chống cắt góc vật cản (**no corner-cutting**) và **1-Based Binary Min-Heap tự cài đặt** (không dùng `heapq`), tuân thủ đầy đủ Project Contract ([IO_of_Algo_and_Repo_Format.md](../../docs/IO_of_Algo_and_Repo_Format.md)).
 
-> Xem sơ đồ luồng tổng thể và flowchart chi tiết từng function tại: **[FLOWCHARTS.md](./FLOWCHARTS.md)**.
+> Xem sơ đồ luồng tổng thể và flowchart từng function tại: **[FLOWCHARTS.md](./FLOWCHARTS.md)**.
 
 ---
 
@@ -11,37 +11,34 @@ Cài đặt thuật toán tìm kiếm **A\* 8 hướng (8-connected)** với kho
 ```text
 src/astar/
 ├── __init__.py       # Xuất toàn bộ hàm & lớp công khai cho người test và benchmark
-├── solver.py         # Lõi thuật toán A*, AStarSolver, compare_open_lists, validate_inputs
-├── heap.py           # 1-Based Min-Heap (BinaryMinHeap, FastIntMinHeap, IndexedMinHeap) & ListPriorityQueue
-├── heuristics.py     # Octile/Euclidean/Chebyshev/Manhattan, iter_neighbors_8, kiểm chứng Admissible/Consistent
-├── FLOWCHARTS.md     # Flowchart tổng & flowchart chi tiết từng function
-└── README.md         # Tài liệu hướng dẫn sử dụng & kiểm thử module
+├── solver.py         # 1 vòng lặp A* duy nhất (_run_astar), solve, solve_with_stats, AStarSolver
+├── heap.py           # 1-Based BinaryMinHeap (O(log N)) và ListPriorityQueue đối chứng (O(N))
+├── heuristics.py     # octile_distance, iter_neighbors_8, kiểm chứng Admissible/Consistent, ma trận heuristic
+├── FLOWCHARTS.md     # Flowchart tổng & flowchart từng function
+└── README.md         # Tài liệu hướng dẫn sử dụng & chạy thử nhanh
 ```
 
 ---
 
-## 2. Flowchart tổng toàn bộ module
+## 2. Flowchart tổng
 
 ```mermaid
 flowchart TD
-    IN(["Input: grid, start, goal, heuristic, weight, tie_breaking, heap_mode"]) --> ENTRY["solve() / solve_with_stats() / AStarSolver"]
+    IN(["Input: grid, start, goal, open_list='heap'"]) --> ENTRY["solve() / solve_with_stats() / AStarSolver"]
     ENTRY --> VAL["validate_inputs(grid, start, goal)"]
     VAL -->|"Không hợp lệ"| RET_NONE(["Trả path=None, lưu _STATE.last_stats"])
     VAL -->|"Hợp lệ"| EQ{"start == goal?"}
     EQ -->|"Có"| RET_ZERO(["Trả path=[start], cost=0.0"])
-    EQ -->|"Không"| MODE{"Chọn chế độ Open List (heap_mode)"}
+    EQ -->|"Không"| RUN["_run_astar()"]
 
-    MODE -->|"'fast' (mặc định)"| FAST["_run_astar_fast() - FastIntMinHeap + hot_stack"]
-    MODE -->|"'decrease_key'"| DEC["_run_astar_decrease_key() - IndexedMinHeap"]
-    MODE -->|"'lazy_tuple'"| LAZY["_run_astar_lazy_tuple() - BinaryMinHeap"]
-    MODE -->|"'list_pq'"| LPQ["_run_astar_lazy_tuple(use_list_pq=True) - ListPriorityQueue"]
+    RUN --> PQ{"open_list?"}
+    PQ -->|"'heap' (mặc định)"| H1["1-Based BinaryMinHeap - O(log N)"]
+    PQ -->|"'list_pq' (đối chứng)"| H2["ListPriorityQueue - O(N)"]
 
-    FAST --> LOOP["Mở rộng nút, sinh 8 láng giềng qua iter_neighbors_8(), tính h(v)"]
-    DEC --> LOOP
-    LAZY --> LOOP
-    LPQ --> LOOP
+    H1 --> LOOP["Lặp: pop min (f, -g) -> closed[u]=1 -> iter_neighbors_8() + octile_distance()"]
+    H2 --> LOOP
 
-    LOOP --> FOUND{"Tìm thấy goal?"}
+    LOOP --> FOUND{"u == goal?"}
     FOUND -->|"Có"| RECON["_reconstruct_path(parent, start_idx, goal_idx)"]
     FOUND -->|"OPEN rỗng"| NO_PATH(["Trả path=None, cost=inf"])
     RECON --> SAVE["Lưu _STATE.last_stats"]
@@ -51,57 +48,52 @@ flowchart TD
 
 ---
 
-## 3. Quy ước Input / Output (Project Contract)
+## 3. Quy ước Input / Output
 
-* **Input:**
-  * `grid: list[list[int]]`: ma trận hình chữ nhật `H × W`, `0` = ô trống, `1` = vật cản (không bị chỉnh sửa trong quá trình chạy).
-  * `start: tuple[int, int]`, `goal: tuple[int, int]`: tọa độ `(x, y) = (cột, hàng)`, truy cập qua `grid[y][x]`.
-  * Di chuyển 8 hướng: bước thẳng chi phí `1.0`, bước chéo chi phí `√2` (chỉ đi chéo khi cả 2 ô kề góc vuông đều bằng `0`).
+* **Input:** `grid: list[list[int]]` (`0` = ô trống, `1` = vật cản; không bị thay đổi), `start = (x, y)`, `goal = (x, y)` với `(x, y) = (cột, hàng)` truy cập qua `grid[y][x]`.
+* **Di chuyển:** 8 hướng (thẳng = `1.0`, chéo = `√2`, cấm cắt góc vật cản).
 * **Output:**
-  * `solve(grid, start, goal)` trả về `list[tuple[int, int]] | None` (`[(x, y)]` nếu `start == goal`, `None` nếu vô nghiệm hoặc input sai).
-  * `solve_with_stats(...)` trả về `AStarResult(path, cost, expanded_nodes, evaluated_nodes, generated_nodes, runtime_ms, peak_open_size, stale_pops, heap_ops)`.
+  * `solve(grid, start, goal)` → `list[tuple[int, int]] | None` (`[start]` nếu `start == goal`, `None` nếu vô nghiệm hoặc đầu vào sai).
+  * `solve_with_stats(...)` → `AStarResult(path, cost, expanded_nodes, evaluated_nodes, generated_nodes, runtime_ms, peak_open_size, stale_pops, heap_ops)`.
 
 ---
 
-## 4. Open List: Queue vs Priority Queue vs 1-Based Binary Min-Heap
+## 4. Open List (`Queue` vs `Priority Queue` vs `1-Based Binary Min-Heap`)
 
-| Cấu trúc | Bản chất | Thứ tự `pop` | Chi phí `push / pop` | Vai trò trong `src/astar` |
-| :--- | :--- | :--- | :---: | :--- |
-| **Queue (FIFO)** | Hàng đợi vào trước – ra trước | Không xét `f(n)` | `O(1) / O(1)` | **Không dùng cho A\*** (chỉ là BFS, sai tối ưu với bước chéo `√2`). |
-| **Priority Queue (ADT)** | Hành vi rút khóa `(f, tie)` nhỏ nhất | Luôn lấy `min(f, tie)` | Mảng thường: `O(1) / O(N)` | Cài đặt đối chứng qua `ListPriorityQueue` (`heap_mode="list_pq"`). |
-| **1-Based Binary Min-Heap** | Cây nhị phân trên `H[1..size]` (`parent = i // 2`, `left = 2*i`, `right = 2*i + 1`) | Gốc `H[1]` luôn nhỏ nhất | `O(log N) / O(log N)` | Cài đặt chuẩn qua `BinaryMinHeap`, `IndexedMinHeap`, `FastIntMinHeap`. |
-
-* **Kiểm tra cấu trúc Heap:** Cả 3 lớp Heap đều có phương thức `.is_valid()` kiểm tra bất biến thứ tự đống `H[i // 2] <= H[i]` (và ánh xạ `pos[nodes[i]] == i` ở `IndexedMinHeap`), đồng thời `FastIntMinHeap` / `IndexedMinHeap` chặn khóa âm `key < 0` để bảo vệ lính canh `data[0] = -1`.
+| Cấu trúc | Bản chất | Chi phí `push / pop` | Dùng trong `src/astar` |
+| :--- | :--- | :---: | :--- |
+| **Queue (FIFO)** | Vào trước – ra trước, không xét `f(n)` | `O(1) / O(1)` | **Không dùng** (chỉ là BFS, sai độ dài trên lưới có bước chéo `√2`). |
+| **Priority Queue (mảng thường)** | Rút khóa `(f, -g)` nhỏ nhất bằng quét tuyến tính | `O(1) / O(N)` | `ListPriorityQueue` (`open_list="list_pq"`, dùng đối chứng). |
+| **1-Based Binary Min-Heap** | Cây nhị phân trên `H[1..size]` (`parent=i//2`, `left=2*i`, `right=2*i+1`) | `O(log N) / O(log N)` | **`BinaryMinHeap`** (`open_list="heap"`, mặc định, có `.is_valid()`). |
 
 ---
 
-## 5. Admissible & Consistent trong Open List
+## 5. Octile Heuristic: Admissible & Consistent trong Open List
 
-Open List luôn xếp đỉnh theo khóa tăng dần `f(n) = g(n) + h(n)` (nén bit qua `pack_priority_key`, tách hòa mặc định `high_g` ưu tiên `g` lớn hơn):
+Open List luôn xếp đỉnh theo bộ khóa `(f(n), -g(n), push_order)` với `f(n) = g(n) + h_octile(n)` (tách hòa `high_g` ưu tiên đỉnh có `g` lớn hơn khi bằng `f`):
 
-* **Admissible (`0 <= h(u) <= h*(u)`):** Mọi đỉnh trên đường tối ưu trong `OPEN` luôn có `f(v) <= C*`, nên **luôn xếp trên** mọi nhánh đích kém tối ưu (`f = C > C*`) và không để `goal` bị `pop` sớm.
-* **Consistent (`h(u) <= c(u, v) + h(v)` hay `Δf >= 0`):** Chuỗi `f` rút ra từ gốc `H[1]` đơn điệu không giảm → ngay lần `pop` đầu tiên đạt `g(u) = g*(u)`, đóng `closed[u] = 1` vĩnh viễn không cần mở lại, và cho phép các bước `Δf = 0` đi tắt qua ngăn xếp `hot_stack` trong `O(1)`.
+* **Admissible (`0 <= h_octile(u) <= h*(u)`):** Mọi đỉnh trên đường tối ưu trong `OPEN` luôn có `f(v) <= C*`, nên luôn **xếp trên** mọi bản ghi đích kém tối ưu (`f = C > C*`) và không bị `pop` sau nhánh xấu.
+* **Consistent (`h_octile(u) <= c(u, v) + h_octile(v)`):** Giá trị `f` rút ra từ gốc `H[1]` đơn điệu không giảm → ngay lần `pop` đầu tiên đạt `g(u) = g*(u)`, đóng `closed[u] = 1` vĩnh viễn và mỗi đỉnh mở rộng tối đa 1 lần.
 
 ---
 
-## 6. Danh sách hàm công khai cho người test (`from src.astar import ...`)
+## 6. Hàm công khai cho người test (`from src.astar import ...`)
 
 | Hàm / Lớp | Tệp nguồn | Mục đích |
 | :--- | :--- | :--- |
-| `solve(grid, start, goal, ...)` | [solver.py](./solver.py) | Hàm chuẩn Project Contract (dùng bởi `run_tests.py`, `benchmark.py`). |
-| `solve_with_stats(...)` | [solver.py](./solver.py) | Chạy A\* và trả đầy đủ thống kê `AStarResult`. |
-| `get_last_stats()` / `AStarSolver` | [solver.py](./solver.py) | Lấy thống kê thread-local của lần gọi `solve()` gần nhất / lớp bọc solver. |
-| `compare_open_lists(grid, start, goal)` | [solver.py](./solver.py) | Chạy đối chiếu đồng thời 4 chế độ: `fast`, `decrease_key`, `lazy_tuple`, `list_pq`. |
-| `BinaryMinHeap`, `FastIntMinHeap`, `IndexedMinHeap`, `ListPriorityQueue` | [heap.py](./heap.py) | Kiểm thử trực tiếp cấu trúc Open List và bất biến `.is_valid()`. |
-| `check_admissibility_and_consistency()` / `analyze_heuristic_properties()` | [heuristics.py](./heuristics.py) | Kiểm chứng vét cạn tính Admissible, Consistent và độ chặt `h/h*`. |
-| `compute_heuristic_matrix(grid, goal, mode)` | [heuristics.py](./heuristics.py) | Tạo ma trận khoảng cách `octile` / `exact` (phục vụ Hybrid ACO-A\*). |
+| `solve(grid, start, goal, open_list="heap")` | [solver.py](./solver.py) | Hàm chuẩn Project Contract (dùng bởi `run_tests.py`, `benchmark.py`). |
+| `solve_with_stats(...)` / `get_last_stats()` | [solver.py](./solver.py) | Trả `AStarResult` trực tiếp hoặc thống kê lần gọi `solve()` gần nhất. |
+| `AStarSolver` | [solver.py](./solver.py) | Lớp bọc tương thích bộ integration test của nhóm. |
+| `compare_open_lists(grid, start, goal)` | [solver.py](./solver.py) | Đối chiếu trực tiếp `"heap"` (`BinaryMinHeap`) và `"list_pq"` (`ListPriorityQueue`). |
+| `BinaryMinHeap`, `ListPriorityQueue` | [heap.py](./heap.py) | Kiểm thử trực tiếp cấu trúc 1-based Heap và `.is_valid()`. |
+| `octile_distance`, `check_admissibility_and_consistency`, `analyze_heuristic_properties` | [heuristics.py](./heuristics.py) | Tính khoảng cách Octile và kiểm chứng vét cạn Admissible/Consistent. |
+| `compute_heuristic_matrix(grid, goal, mode)` | [heuristics.py](./heuristics.py) | Tạo ma trận khoảng cách `octile` hoặc `exact` (Hybrid ACO-A\*). |
 
 ---
 
-## 7. Hướng dẫn chạy thử nhanh
+## 7. Lệnh chạy thử nhanh
 
-### 7.1. Chạy tìm đường cơ bản (Input / Output)
-
+### 7.1. Đầu vào / Đầu ra cơ bản
 ```bash
 python3 - << 'EOF'
 from src.astar import solve, solve_with_stats
@@ -114,12 +106,16 @@ print("Cost:", res.cost, "| Expanded:", res.expanded_nodes, "| HeapOps:", res.he
 EOF
 ```
 
-### 7.2. So sánh 4 cấu trúc Open List (`list_pq` vs 3 bản 1-based Heap)
-
+### 7.2. So sánh Open List (`BinaryMinHeap` vs `ListPriorityQueue`) & kiểm tra 1-based Heap
 ```bash
 python3 - << 'EOF'
-from src.astar import compare_open_lists
+from src.astar import BinaryMinHeap, compare_open_lists
 from src.common.parser import MovingAIParser
+
+h = BinaryMinHeap()
+for x in [0, 1, 3, 4, 6, 7, 8, 10, 12, 20, 24, 13, 9, 11, 21]:
+    h.push(x)
+print("1-based Heap valid:", h.is_valid(), "| root H[1]:", h.peek())
 
 p = MovingAIParser(
     "data/movingai/random/map/random-32-32-20.map",
@@ -127,15 +123,14 @@ p = MovingAIParser(
 )
 grid, start, goal = p.get_input(100)
 for mode, r in compare_open_lists(grid, start, goal).items():
-    print(f"{mode:12} -> cost={r.cost:.6f} | ops={r.heap_ops:4d} | peak={r.peak_open_size:2d} | stale={r.stale_pops}")
+    print(f"{mode:7} -> cost={r.cost:.6f} | ops={r.heap_ops:4d} | peak={r.peak_open_size:2d} | ms={r.runtime_ms:.3f}")
 EOF
 ```
 
-### 7.3. Kiểm tra Admissible & Consistent kèm đường đi đầu ra
-
+### 7.3. Kiểm tra Admissible & Consistent của Octile
 ```bash
 python3 - << 'EOF'
-from src.astar import check_admissibility_and_consistency, solve_with_stats
+from src.astar import analyze_heuristic_properties, solve_with_stats
 
 grid = [
     [0, 0, 0, 0, 0, 0],
@@ -145,15 +140,14 @@ grid = [
     [0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0],
 ]
-for h in ("octile", "euclidean", "manhattan"):
-    admis, consis = check_admissibility_and_consistency(grid, (5, 5), heuristic=h)
-    r = solve_with_stats(grid, (0, 0), (5, 5), heuristic=h)
-    print(f"{h:9} -> Admis={admis}, Consis={consis} | cost={r.cost:.2f} | path={r.path}")
+rep = analyze_heuristic_properties(grid, (5, 5))
+res = solve_with_stats(grid, (0, 0), (5, 5))
+print(f"Octile -> Admissible={rep.is_admissible}, Consistent={rep.is_consistent}, h/h*={rep.mean_tightness_ratio:.3f}")
+print(f"Cost={res.cost:.2f} | Expanded={res.expanded_nodes} | Path={res.path}")
 EOF
 ```
 
-### 7.4. Chạy bộ Unit Tests
-
+### 7.4. Chạy Unit Tests
 ```bash
 python3 -m unittest discover -s tests -v
 ```

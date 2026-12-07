@@ -1,4 +1,4 @@
-"""8-connected A* search using custom 1-based Binary Min-Heap structures."""
+"""8-connected A* search with Octile heuristic and 1-based Binary Min-Heap."""
 
 from __future__ import annotations
 
@@ -7,26 +7,13 @@ import math
 import threading
 import time
 
-from .heap import (
-    HEAP_MODES,
-    MAX_TIE_INT,
-    OPEN_LIST_MODES,
-    PRIORITY_SCALE,
-    BinaryMinHeap,
-    FastIntMinHeap,
-    IndexedMinHeap,
-    ListPriorityQueue,
-    compute_packing_params,
-    pack_priority_key,
-)
+from .heap import OPEN_LIST_MODES, BinaryMinHeap, ListPriorityQueue
 from .heuristics import (
-    CONSISTENT_HEURISTICS,
     EPSILON,
     SQRT2,
     Grid,
     HeuristicFn,
     Point,
-    get_heuristic_fn,
     iter_neighbors_8,
     octile_distance,
 )
@@ -103,7 +90,7 @@ def _reconstruct_path(
     goal_idx: int,
     width: int,
 ) -> list[Point]:
-    """Reconstruct coordinate list from `start` to `goal` using the 1D parent array."""
+    """Reconstruct `(x, y)` path from `start` to `goal` using the 1D `parent` array."""
     path: list[Point] = []
     curr = goal_idx
     while curr != -1:
@@ -115,26 +102,17 @@ def _reconstruct_path(
     return path
 
 
-def _is_consistent_default(heuristic: str | HeuristicFn, h_fn: HeuristicFn) -> bool:
-    """Return True if the heuristic is mathematically guaranteed consistent on 8-grids."""
-    if isinstance(heuristic, str):
-        return heuristic.strip().lower() in CONSISTENT_HEURISTICS
-    return h_fn is octile_distance
-
-
-def _run_astar_fast(
+def _run_astar(
     grid: Grid,
     start: Point,
     goal: Point,
     width: int,
     height: int,
-    h_fn: HeuristicFn,
-    weight: float,
-    tie_breaking: str,
-    use_plateau_bypass: bool,
+    open_list: str,
+    heuristic_fn: HeuristicFn,
     t0: float,
 ) -> AStarResult:
-    """Execute A* using 1-based `FastIntMinHeap` + optional delta-f=0 plateau stack."""
+    """Single clean A* loop supporting 1-based `BinaryMinHeap` (`'heap'`) or `ListPriorityQueue` (`'list_pq'`)."""
     sx, sy = start
     gx, gy = goal
     num_cells = width * height
@@ -145,18 +123,13 @@ def _run_astar_fast(
     parent: list[int] = [-1] * num_cells
     closed = bytearray(num_cells)
 
-    idx_bits, idx_mask, f_shift = compute_packing_params(num_cells)
     g_score[start_idx] = 0.0
-    f_start = weight * h_fn(start, goal)
-    cur_f_int = int(f_start * PRIORITY_SCALE + 0.5)
-
-    open_heap = FastIntMinHeap()
-    open_heap.push(pack_priority_key(cur_f_int, 0.0, 0, start_idx, tie_breaking, idx_bits, f_shift))
-    hot_stack: list[int] = []
-
-    heap_push = open_heap.push
-    heap_pop = open_heap.pop
-    is_octile = h_fn is octile_distance and weight == 1.0
+    f_start = heuristic_fn(start, goal)
+    open_pq: BinaryMinHeap[tuple[float, float, int, int, float]] | ListPriorityQueue[tuple[float, float, int, int, float]] = (
+        ListPriorityQueue() if open_list == "list_pq" else BinaryMinHeap()
+    )
+    # Priority tuple: (f = g + h, -g for high_g tie-breaking, push_order, node_idx, g)
+    open_pq.push((round(f_start, 12), 0.0, 0, start_idx, 0.0))
 
     expanded_nodes = 0
     evaluated_nodes = 0
@@ -165,243 +138,11 @@ def _run_astar_fast(
     peak_open = 1
     stale_pops = 0
 
-    while hot_stack or open_heap:
-        open_len = len(hot_stack) + len(open_heap)
-        if open_len > peak_open:
-            peak_open = open_len
+    while open_pq:
+        if len(open_pq) > peak_open:
+            peak_open = len(open_pq)
 
-        if hot_stack:
-            u_idx = hot_stack.pop()
-        else:
-            entry = heap_pop()
-            u_idx = entry & idx_mask
-            cur_f_int = entry >> f_shift
-
-        if closed[u_idx]:
-            stale_pops += 1
-            continue
-        closed[u_idx] = 1
-
-        if u_idx == goal_idx:
-            path = _reconstruct_path(parent, start_idx, goal_idx, width)
-            return AStarResult(
-                path=path,
-                cost=g_score[u_idx],
-                expanded_nodes=expanded_nodes,
-                evaluated_nodes=evaluated_nodes,
-                generated_nodes=generated_nodes,
-                runtime_ms=(time.perf_counter() - t0) * 1000.0,
-                peak_open_size=peak_open,
-                stale_pops=stale_pops,
-                heap_ops=open_heap.heap_ops,
-            )
-
-        expanded_nodes += 1
-        g_u = g_score[u_idx]
-        ux = u_idx % width
-        uy = u_idx // width
-
-        for vx, vy, step_cost in iter_neighbors_8(grid, ux, uy, width, height):
-            v_idx = vy * width + vx
-            if closed[v_idx]:
-                continue
-            evaluated_nodes += 1
-            tentative_g = g_u + step_cost
-            if tentative_g + EPSILON < g_score[v_idx]:
-                g_score[v_idx] = tentative_g
-                parent[v_idx] = u_idx
-                generated_nodes += 1
-
-                if is_octile:
-                    dx = abs(vx - gx)
-                    dy = abs(vy - gy)
-                    h_v = (dx - dy) + SQRT2 * dy if dx >= dy else (dy - dx) + SQRT2 * dx
-                    f_v_int = int((tentative_g + h_v) * PRIORITY_SCALE + 0.5)
-                else:
-                    f_v = tentative_g + weight * h_fn((vx, vy), goal)
-                    f_v_int = int(f_v * PRIORITY_SCALE + 0.5)
-
-                if use_plateau_bypass and f_v_int <= cur_f_int + 1:
-                    hot_stack.append(v_idx)
-                else:
-                    push_order += 1
-                    if use_plateau_bypass:
-                        g_scaled = int(tentative_g * PRIORITY_SCALE + 0.5)
-                        tie_int = MAX_TIE_INT - g_scaled if g_scaled < MAX_TIE_INT else 0
-                        key = (f_v_int << f_shift) | (tie_int << idx_bits) | v_idx
-                    else:
-                        key = pack_priority_key(
-                            f_v_int,
-                            tentative_g,
-                            push_order,
-                            v_idx,
-                            tie_breaking,
-                            idx_bits,
-                            f_shift,
-                        )
-                    heap_push(key)
-
-    return AStarResult(
-        path=None,
-        cost=math.inf,
-        expanded_nodes=expanded_nodes,
-        evaluated_nodes=evaluated_nodes,
-        generated_nodes=generated_nodes,
-        runtime_ms=(time.perf_counter() - t0) * 1000.0,
-        peak_open_size=peak_open,
-        stale_pops=stale_pops,
-        heap_ops=open_heap.heap_ops,
-    )
-
-
-def _run_astar_decrease_key(
-    grid: Grid,
-    start: Point,
-    goal: Point,
-    width: int,
-    height: int,
-    h_fn: HeuristicFn,
-    weight: float,
-    tie_breaking: str,
-    t0: float,
-) -> AStarResult:
-    """Execute A* using 1-based `IndexedMinHeap` with in-place O(log |OPEN|) `decrease_key`."""
-    sx, sy = start
-    gx, gy = goal
-    num_cells = width * height
-    start_idx = sy * width + sx
-    goal_idx = gy * width + gx
-
-    g_score: list[float] = [math.inf] * num_cells
-    parent: list[int] = [-1] * num_cells
-    closed = bytearray(num_cells)
-
-    idx_bits, _, f_shift = compute_packing_params(num_cells)
-    open_heap = IndexedMinHeap(num_cells)
-    is_octile = h_fn is octile_distance and weight == 1.0
-
-    g_score[start_idx] = 0.0
-    f_start_int = int((weight * h_fn(start, goal)) * PRIORITY_SCALE + 0.5)
-    start_key = pack_priority_key(f_start_int, 0.0, 0, start_idx, tie_breaking, idx_bits, f_shift)
-    open_heap.push_or_decrease(start_idx, start_key)
-
-    expanded_nodes = 0
-    evaluated_nodes = 0
-    generated_nodes = 1
-    push_order = 0
-    peak_open = 1
-
-    while open_heap:
-        if len(open_heap) > peak_open:
-            peak_open = len(open_heap)
-
-        u_idx, _ = open_heap.pop_min()
-        closed[u_idx] = 1
-
-        if u_idx == goal_idx:
-            path = _reconstruct_path(parent, start_idx, goal_idx, width)
-            return AStarResult(
-                path=path,
-                cost=g_score[u_idx],
-                expanded_nodes=expanded_nodes,
-                evaluated_nodes=evaluated_nodes,
-                generated_nodes=generated_nodes,
-                runtime_ms=(time.perf_counter() - t0) * 1000.0,
-                peak_open_size=peak_open,
-                stale_pops=0,
-                heap_ops=open_heap.heap_ops,
-            )
-
-        expanded_nodes += 1
-        g_u = g_score[u_idx]
-        ux = u_idx % width
-        uy = u_idx // width
-
-        for vx, vy, step_cost in iter_neighbors_8(grid, ux, uy, width, height):
-            v_idx = vy * width + vx
-            if closed[v_idx]:
-                continue
-            evaluated_nodes += 1
-            tentative_g = g_u + step_cost
-            if tentative_g + EPSILON < g_score[v_idx]:
-                g_score[v_idx] = tentative_g
-                parent[v_idx] = u_idx
-                push_order += 1
-                generated_nodes += 1
-                if is_octile:
-                    dx = abs(vx - gx)
-                    dy = abs(vy - gy)
-                    h_v = (dx - dy) + SQRT2 * dy if dx >= dy else (dy - dx) + SQRT2 * dx
-                    f_v_int = int((tentative_g + h_v) * PRIORITY_SCALE + 0.5)
-                else:
-                    f_v_int = int((tentative_g + weight * h_fn((vx, vy), goal)) * PRIORITY_SCALE + 0.5)
-                key = pack_priority_key(
-                    f_v_int,
-                    tentative_g,
-                    push_order,
-                    v_idx,
-                    tie_breaking,
-                    idx_bits,
-                    f_shift,
-                )
-                open_heap.push_or_decrease(v_idx, key)
-
-    return AStarResult(
-        path=None,
-        cost=math.inf,
-        expanded_nodes=expanded_nodes,
-        evaluated_nodes=evaluated_nodes,
-        generated_nodes=generated_nodes,
-        runtime_ms=(time.perf_counter() - t0) * 1000.0,
-        peak_open_size=peak_open,
-        stale_pops=0,
-        heap_ops=open_heap.heap_ops,
-    )
-
-
-def _run_astar_lazy_tuple(
-    grid: Grid,
-    start: Point,
-    goal: Point,
-    width: int,
-    height: int,
-    h_fn: HeuristicFn,
-    weight: float,
-    tie_breaking: str,
-    t0: float,
-    *,
-    use_list_pq: bool = False,
-) -> AStarResult:
-    """Baseline A* using 1-based `BinaryMinHeap` (or naive `ListPriorityQueue`) with lazy deletion."""
-    sx, sy = start
-    gx, gy = goal
-    num_cells = width * height
-    start_idx = sy * width + sx
-    goal_idx = gy * width + gx
-
-    g_score: list[float] = [math.inf] * num_cells
-    parent: list[int] = [-1] * num_cells
-    closed = bytearray(num_cells)
-
-    g_score[start_idx] = 0.0
-    f_start = weight * h_fn(start, goal)
-    open_heap: BinaryMinHeap[tuple[float, float, int, int, float]] | ListPriorityQueue[tuple[float, float, int, int, float]] = (
-        ListPriorityQueue() if use_list_pq else BinaryMinHeap()
-    )
-    open_heap.push((round(f_start, 12), 0.0, 0, start_idx, 0.0))
-
-    expanded_nodes = 0
-    evaluated_nodes = 0
-    generated_nodes = 1
-    push_order = 0
-    peak_open = 1
-    stale_pops = 0
-
-    while open_heap:
-        if len(open_heap) > peak_open:
-            peak_open = len(open_heap)
-
-        _, _, _, u_idx, g_u = open_heap.pop()
+        _, _, _, u_idx, g_u = open_pq.pop()
 
         if closed[u_idx]:
             stale_pops += 1
@@ -419,7 +160,7 @@ def _run_astar_lazy_tuple(
                 runtime_ms=(time.perf_counter() - t0) * 1000.0,
                 peak_open_size=peak_open,
                 stale_pops=stale_pops,
-                heap_ops=open_heap.heap_ops,
+                heap_ops=open_pq.heap_ops,
             )
 
         expanded_nodes += 1
@@ -435,16 +176,10 @@ def _run_astar_lazy_tuple(
             if tentative_g + EPSILON < g_score[v_idx]:
                 g_score[v_idx] = tentative_g
                 parent[v_idx] = u_idx
-                f_v = tentative_g + weight * h_fn((vx, vy), goal)
-                if tie_breaking == "high_g":
-                    tie_val = -tentative_g
-                elif tie_breaking == "low_g":
-                    tie_val = tentative_g
-                else:
-                    tie_val = 0.0
+                f_v = tentative_g + heuristic_fn((vx, vy), goal)
                 push_order += 1
                 generated_nodes += 1
-                open_heap.push((round(f_v, 12), tie_val, push_order, v_idx, tentative_g))
+                open_pq.push((round(f_v, 12), -tentative_g, push_order, v_idx, tentative_g))
 
     return AStarResult(
         path=None,
@@ -455,46 +190,27 @@ def _run_astar_lazy_tuple(
         runtime_ms=(time.perf_counter() - t0) * 1000.0,
         peak_open_size=peak_open,
         stale_pops=stale_pops,
-        heap_ops=open_heap.heap_ops,
+        heap_ops=open_pq.heap_ops,
     )
 
 
 class AStarSolver:
-    """Configurable 8-connected A* solver wrapper (compatible with integration benchmarks)."""
+    """8-connected A* solver wrapper using Octile heuristic (compatible with integration tests)."""
 
-    def __init__(
-        self,
-        heuristic: str | HeuristicFn = "octile",
-        weight: float = 1.0,
-        tie_breaking: str = "high_g",
-        heap_mode: str = "fast",
-    ) -> None:
-        if weight < 0.0:
-            raise ValueError("Heuristic weight must be non-negative.")
-        if tie_breaking not in ("high_g", "low_g", "fifo"):
-            raise ValueError("tie_breaking must be one of: 'high_g', 'low_g', 'fifo'.")
-        if heap_mode not in OPEN_LIST_MODES:
-            raise ValueError(f"heap_mode must be one of: {OPEN_LIST_MODES}.")
-        self._heuristic_spec: str | HeuristicFn = heuristic
-        self.heuristic_fn: HeuristicFn = get_heuristic_fn(heuristic)
-        self.weight: float = float(weight)
-        self.tie_breaking: str = tie_breaking
-        self.heap_mode: str = heap_mode
+    def __init__(self, open_list: str = "heap") -> None:
+        if open_list not in OPEN_LIST_MODES:
+            raise ValueError(f"open_list must be one of: {OPEN_LIST_MODES}.")
+        self.heuristic_fn: HeuristicFn = octile_distance
+        self.weight: float = 1.0
+        self.tie_breaking: str = "high_g"
+        self.open_list: str = open_list
 
     def solve_with_stats(self, grid: Grid, start: Point, goal: Point) -> AStarResult:
         """Run A* search and return full `AStarResult`."""
-        return solve_with_stats(
-            grid,
-            start,
-            goal,
-            heuristic=self._heuristic_spec,
-            weight=self.weight,
-            tie_breaking=self.tie_breaking,
-            heap_mode=self.heap_mode,
-        )
+        return solve_with_stats(grid, start, goal, open_list=self.open_list)
 
     def solve(self, grid: Grid, start: Point, goal: Point) -> list[Point] | None:
-        """Run A* search and return path or None."""
+        """Run A* search and return optimal path or None."""
         return self.solve_with_stats(grid, start, goal).path
 
 
@@ -503,21 +219,14 @@ def solve_with_stats(
     start: Point,
     goal: Point,
     *,
-    heuristic: str | HeuristicFn = "octile",
-    weight: float = 1.0,
-    tie_breaking: str = "high_g",
-    heap_mode: str = "fast",
+    open_list: str = "heap",
+    heuristic_fn: HeuristicFn = octile_distance,
 ) -> AStarResult:
-    """Execute 8-connected A* and return `AStarResult` with search & heap metrics."""
+    """Execute 8-connected A* with Octile heuristic and return `AStarResult`."""
     t0 = time.perf_counter()
 
-    if weight < 0.0:
-        raise ValueError("Heuristic weight must be non-negative.")
-    if tie_breaking not in ("high_g", "low_g", "fifo"):
-        raise ValueError("tie_breaking must be one of: 'high_g', 'low_g', 'fifo'.")
-    if heap_mode not in OPEN_LIST_MODES:
-        raise ValueError(f"heap_mode must be one of: {OPEN_LIST_MODES}.")
-    h_fn = get_heuristic_fn(heuristic)
+    if open_list not in OPEN_LIST_MODES:
+        raise ValueError(f"open_list must be one of: {OPEN_LIST_MODES}.")
 
     is_valid, width, height = validate_inputs(grid, start, goal)
     if not is_valid:
@@ -528,9 +237,6 @@ def solve_with_stats(
             evaluated_nodes=0,
             generated_nodes=0,
             runtime_ms=(time.perf_counter() - t0) * 1000.0,
-            peak_open_size=0,
-            stale_pops=0,
-            heap_ops=0,
         )
         _STATE.last_stats = res
         return res
@@ -544,48 +250,11 @@ def solve_with_stats(
             generated_nodes=1,
             runtime_ms=(time.perf_counter() - t0) * 1000.0,
             peak_open_size=1,
-            stale_pops=0,
-            heap_ops=0,
         )
         _STATE.last_stats = res
         return res
 
-    if heap_mode == "fast":
-        use_plateau = (
-            weight == 1.0
-            and tie_breaking == "high_g"
-            and _is_consistent_default(heuristic, h_fn)
-        )
-        res = _run_astar_fast(
-            grid,
-            start,
-            goal,
-            width,
-            height,
-            h_fn,
-            weight,
-            tie_breaking,
-            use_plateau,
-            t0,
-        )
-    elif heap_mode == "decrease_key":
-        res = _run_astar_decrease_key(
-            grid, start, goal, width, height, h_fn, weight, tie_breaking, t0
-        )
-    else:
-        res = _run_astar_lazy_tuple(
-            grid,
-            start,
-            goal,
-            width,
-            height,
-            h_fn,
-            weight,
-            tie_breaking,
-            t0,
-            use_list_pq=(heap_mode == "list_pq"),
-        )
-
+    res = _run_astar(grid, start, goal, width, height, open_list, heuristic_fn, t0)
     _STATE.last_stats = res
     return res
 
@@ -595,54 +264,22 @@ def solve(
     start: Point,
     goal: Point,
     *,
-    heuristic: str | HeuristicFn = "octile",
-    weight: float = 1.0,
-    tie_breaking: str = "high_g",
-    heap_mode: str = "fast",
+    open_list: str = "heap",
 ) -> list[Point] | None:
     """Find an optimal 8-connected path from `start` to `goal` on `grid`."""
-    return solve_with_stats(
-        grid,
-        start,
-        goal,
-        heuristic=heuristic,
-        weight=weight,
-        tie_breaking=tie_breaking,
-        heap_mode=heap_mode,
-    ).path
+    return solve_with_stats(grid, start, goal, open_list=open_list).path
 
 
-def compare_open_lists(
-    grid: Grid,
-    start: Point,
-    goal: Point,
-    *,
-    heuristic: str | HeuristicFn = "octile",
-    weight: float = 1.0,
-    tie_breaking: str = "high_g",
-) -> dict[str, AStarResult]:
-    """Run A* across all Open List structures (`list_pq`, `lazy_tuple`, `decrease_key`, `fast`).
-
-    Designed for testers to verify that switching Open List from an unindexed Priority Queue
-    (`list_pq`) to 1-based Binary Min-Heap variants preserves exact path optimality while
-    comparing runtime, heap operations, peak OPEN size, and stale pops.
-    """
+def compare_open_lists(grid: Grid, start: Point, goal: Point) -> dict[str, AStarResult]:
+    """Compare 1-based `BinaryMinHeap` (`'heap'`) vs naive `ListPriorityQueue` (`'list_pq'`)."""
     return {
-        mode: solve_with_stats(
-            grid,
-            start,
-            goal,
-            heuristic=heuristic,
-            weight=weight,
-            tie_breaking=tie_breaking,
-            heap_mode=mode,
-        )
+        mode: solve_with_stats(grid, start, goal, open_list=mode)
         for mode in OPEN_LIST_MODES
     }
 
 
 def compute_path_cost(path: list[Point] | None) -> float:
-    """Compute the total Euclidean/step length of a path."""
+    """Compute the total step length of a grid path."""
     if path is None:
         return math.inf
     if len(path) <= 1:
@@ -670,9 +307,7 @@ def is_valid_grid_path(
     if path is None or not path:
         return False
     is_valid, width, height = validate_inputs(grid, start, goal)
-    if not is_valid:
-        return False
-    if path[0] != start or path[-1] != goal:
+    if not is_valid or path[0] != start or path[-1] != goal:
         return False
 
     for x, y in path:
