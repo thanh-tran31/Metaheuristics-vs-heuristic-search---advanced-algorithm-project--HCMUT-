@@ -9,6 +9,7 @@ from src.aco.solver import edge, heuristic, neighbors, octile, path_cost
 from math import sqrt
 from random import Random
 from time import perf_counter
+from unittest.mock import patch
 
 
 GRID = [
@@ -79,7 +80,7 @@ def _reference_edge(a, b):
     return (a, b) if a < b else (b, a)
 
 def reference_solve(grid, start, goal, *, seed=0, ants=12, rounds=15,
-          budget=512, alpha=1, beta=2, rho=0.2, stats=None):
+          alpha=1, beta=32, rho=0.2, stats=None):
     t0 = perf_counter()
     if stats is not None:
         stats.update(evaluations=0, improvements=[])
@@ -95,15 +96,13 @@ def reference_solve(grid, start, goal, *, seed=0, ants=12, rounds=15,
         for ant_index in range(1, ants + 1):
             rng = Random(f"{seed}:{round_index}:{ant_index}")
             path, seen = [start], {start}
-            for _ in range(budget):
+            while path:
                 u = path[-1]
                 options = [v for v in _reference_neighbors(grid, u) if v not in seen]
                 if stats is not None:
                     stats["evaluations"] += len(options)
                 if not options:
                     path.pop()
-                    if not path:
-                        break
                     continue
 
                 weights = []
@@ -161,15 +160,48 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(1 + bonus[e], 1.0)
 
     def test_start_equals_goal(self):
-        self.assertEqual(ACOSolver(ants=0, budget=0).solve([[0]], (0, 0), (0, 0)), [(0, 0)])
+        self.assertEqual(ACOSolver(ants=0).solve([[0]], (0, 0), (0, 0)), [(0, 0)])
 
-    def test_small_budget_can_fail_on_connected_map(self):
-        self.assertEqual(reference_distance([[0, 0, 0]], (0, 0), (2, 0)), 2.0)
-        self.assertIsNone(ACOSolver(ants=1, rounds=1, budget=1).solve([[0, 0, 0]], (0, 0), (2, 0)))
+    def test_corridor_longer_than_previous_limit(self):
+        grid, start, goal = [[0] * 514], (0, 0), (513, 0)
+        path = ACOSolver(ants=1, rounds=1).solve(grid, start, goal)
+        self.assertEqual(path, [(x, 0) for x in range(514)])
+
+    def test_backtracking_reaches_goal_after_dead_end(self):
+        grid, start, goal = [[0, 0, 0]], (1, 0), (2, 0)
+        # With seed 5 and equal weights the ant first walks left, then backtracks.
+        solver = ACOSolver(seed=5, ants=1, rounds=1, beta=0)
+        with patch("src.aco.solver.neighbors", wraps=neighbors) as visited:
+            self.assertEqual(solver.solve(grid, start, goal), [start, goal])
+        self.assertEqual([call.args[1] for call in visited.call_args_list], [start, (0, 0), start])
+
+    def test_disconnected_ant_exhausts_reachable_cells(self):
+        reachable = 514
+        grid = [[0] * reachable + [1, 0]]
+        solver = ACOSolver(ants=1, rounds=1)
+        with patch("src.aco.solver.neighbors", wraps=neighbors) as visited:
+            self.assertIsNone(solver.solve(grid, (0, 0), (reachable + 1, 0)))
+        self.assertEqual(visited.call_count, 2 * reachable - 1)
+
+    def test_extreme_finite_weights_and_deposits(self):
+        grid, start, goal = [[0, 0, 0]], (0, 0), (2, 0)
+        for parameters in (dict(alpha=1e308), dict(beta=1e308), dict(q=1e308),
+                           dict(alpha=1e308, beta=1e308, q=1e308, rho=1)):
+            for workers in (1, 4):
+                with self.subTest(parameters=parameters, workers=workers):
+                    solver = ACOSolver(ants=4, rounds=2, workers=workers, **parameters)
+                    self.assertEqual(solver.solve(grid, start, goal), [(0, 0), (1, 0), (2, 0)])
+
+    def test_normalized_weights_preserve_pheromone_at_equal_distances(self):
+        current, goal = (1, 2), (1, 0)
+        options = [(0, 2), (2, 2)]
+        bonus = Counter({edge(current, options[0]): 3.0})
+        weights = ACOSolver(beta=1e308).log_weights(current, options, goal, bonus, 1.0)
+        self.assertAlmostEqual(weights[0] / weights[1], 4.0)
 
     def test_unique_corridor(self):
         grid = [[0, 0, 0], [1, 1, 0], [0, 0, 0]]
-        path = ACOSolver(ants=1, rounds=1, budget=20).solve(grid, (0, 0), (0, 2))
+        path = ACOSolver(ants=1, rounds=1).solve(grid, (0, 0), (0, 2))
         self.assert_valid_path(grid, (0, 0), (0, 2), path)
         self.assertEqual(path_cost(path), 6.0)
         self.assertEqual(reference_distance(grid, (0, 0), (0, 2)), 6.0)
@@ -188,7 +220,7 @@ class SolverTests(unittest.TestCase):
         for grid, start, goal in cases:
             for seed in range(30):
                 with self.subTest(seed=seed, grid=grid):
-                    kwargs = dict(seed=seed, ants=3, rounds=3, budget=30)
+                    kwargs = dict(seed=seed, ants=3, rounds=3)
                     sequential = ACOSolver(workers=1, **kwargs).solve(grid, start, goal)
                     parallel = ACOSolver(workers=10, **kwargs).solve(grid, start, goal)
                     self.assertEqual(sequential, reference_solve(grid, start, goal, **kwargs))
@@ -204,7 +236,7 @@ class SolverTests(unittest.TestCase):
             for (x, y), value in zip(cells, mask):
                 grid[y][x] = value
             with self.subTest(mask=mask):
-                path = ACOSolver(ants=1, rounds=1, budget=18).solve(grid, (0, 0), (2, 2))
+                path = ACOSolver(ants=1, rounds=1).solve(grid, (0, 0), (2, 2))
                 exists = math.isfinite(reference_distance(grid, (0, 0), (2, 2)))
                 self.assertEqual(path is not None, exists)
                 if path is not None:
@@ -215,14 +247,14 @@ class SolverTests(unittest.TestCase):
 
     def test_instances_keep_separate_configuration(self):
         grid = [[0, 0, 0]]
-        limited = ACOSolver(ants=1, rounds=1, budget=1)
-        sufficient = ACOSolver(ants=1, rounds=1, budget=2)
-        self.assertIsNone(limited.solve(grid, (0, 0), (2, 0)))
-        self.assertEqual(sufficient.solve(grid, (0, 0), (2, 0)), [(0, 0), (1, 0), (2, 0)])
-        self.assertIsNone(limited.solve(grid, (0, 0), (2, 0)))
+        disabled = ACOSolver(ants=0, rounds=1)
+        enabled = ACOSolver(ants=1, rounds=1)
+        self.assertIsNone(disabled.solve(grid, (0, 0), (2, 0)))
+        self.assertEqual(enabled.solve(grid, (0, 0), (2, 0)), [(0, 0), (1, 0), (2, 0)])
+        self.assertIsNone(disabled.solve(grid, (0, 0), (2, 0)))
 
     def test_reusing_instance_starts_fresh_search(self):
-        solver = ACOSolver(seed=7, ants=3, rounds=3, budget=30)
+        solver = ACOSolver(seed=7, ants=3, rounds=3)
         first = solver.solve(GRID, START, GOAL)
         solver.solve([[0]], (0, 0), (0, 0))
         self.assertEqual(first, solver.solve(GRID, START, GOAL))
@@ -233,9 +265,11 @@ class SolverTests(unittest.TestCase):
                                   ([[0]], (-1, 0), (0, 0))]:
             with self.assertRaises(ValueError):
                 solve(grid, start, goal)
-        for kwargs in (dict(rho=1.1), dict(beta=-1), dict(ants=1.5), dict(alpha=float("nan")), dict(q=-1), dict(budget=True), dict(workers=0), dict(workers=-1), dict(workers=True), dict(workers=1.5)):
+        for kwargs in (dict(rho=1.1), dict(beta=-1), dict(ants=1.5), dict(rounds=True), dict(alpha=float("nan")), dict(q=-1), dict(workers=0), dict(workers=-1), dict(workers=True), dict(workers=1.5)):
             with self.assertRaises(ValueError):
                 ACOSolver(**kwargs)
+        with self.assertRaises(ValueError):
+            ACOSolver(alpha=10**400)
 
 
 if __name__ == "__main__":

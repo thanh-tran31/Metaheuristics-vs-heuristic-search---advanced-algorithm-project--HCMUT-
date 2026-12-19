@@ -26,7 +26,7 @@ print(path)  # list[tuple[int, int]] | None
 - Bước ngang/dọc có chi phí `1`, bước chéo có chi phí `sqrt(2)`.
 - `start == goal`: trả `[start]`.
 - Input hoặc cấu hình không hợp lệ: báo `ValueError`.
-- `None`: không tìm được đường trong ngân sách hiện tại; chưa khẳng định bản đồ vô nghiệm.
+- Với số kiến và số vòng đều dương, `None` nghĩa là không thể đi từ điểm đầu tới đích. Với hai điểm khác nhau, đặt một trong hai tham số bằng 0 cũng trả `None`.
 
 ## 2. Cấu hình thuật toán (Phục vụ Benchmark & Ablation Study)
 
@@ -37,9 +37,8 @@ solver = ACOSolver(
     seed=7,       # Hạt giống để tái lập kết quả
     ants=12,      # Số kiến mỗi vòng
     rounds=15,    # Số vòng cập nhật pheromone
-    budget=512,   # Số lượt xử lý tối đa mỗi kiến trong một vòng
     alpha=1,      # Mức ảnh hưởng pheromone
-    beta=2,       # Mức ảnh hưởng heuristic
+    beta=32,      # Mức ảnh hưởng heuristic
     rho=0.2,      # Tỉ lệ bay hơi bonus pheromone
     q=10.0,       # Lượng rải cơ sở: mỗi cạnh nhận q / path_cost
     workers=10,   # Số luồng worker tối đa
@@ -48,7 +47,9 @@ solver = ACOSolver(
 path = solver.solve(grid, start, goal)
 ```
 
-`budget` tính cả bước tiến và quay lui. `ants`, `rounds`, `budget` là số nguyên không âm; `alpha`, `beta`, `q` hữu hạn và không âm; `rho` thuộc `[0, 1]`.
+`ants` và `rounds` là số nguyên không âm. `alpha`, `beta` và `q` hữu hạn và không âm. `rho` thuộc `[0, 1]`.
+
+Mỗi kiến dừng khi tới đích hoặc khi stack đường đi rỗng. Với `V` là số ô có thể tới từ điểm đầu, mỗi kiến tiến tối đa `V - 1` lần và quay lui tối đa `V` lần vì mỗi ô chỉ được thêm vào stack một lần. Tổng số lượt xử lý tối đa là `2V - 1`.
 
 `workers` là số nguyên dương, mặc định là `10`. Đặt `workers=1` để chạy tuần tự. Số luồng worker tối đa bằng số kiến trong một vòng.
 

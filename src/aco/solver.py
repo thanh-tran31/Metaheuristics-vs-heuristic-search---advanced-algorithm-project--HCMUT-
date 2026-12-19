@@ -2,8 +2,9 @@
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import repeat
-from math import isfinite, sqrt
+from math import exp, log, log1p, sqrt
 from random import Random
+from sys import float_info
 
 DIAG = sqrt(2)
 
@@ -70,14 +71,14 @@ class ACOSolver:
     Reusing an instance therefore produces the same path for the same input.
     """
 
-    def __init__(self, *, seed=7, ants=12, rounds=15, budget=512,
-                 alpha=1, beta=2, rho=0.2, q=10.0, workers=10):
-        for name, value in (("ants", ants), ("rounds", rounds), ("budget", budget)):
+    def __init__(self, *, seed=7, ants=12, rounds=15,
+                 alpha=1, beta=32, rho=0.2, q=10.0, workers=10):
+        for name, value in (("ants", ants), ("rounds", rounds)):
             if type(value) is not int or value < 0:
                 raise ValueError(name + " must be an integer >= 0")
         for name, value in (("alpha", alpha), ("beta", beta), ("rho", rho), ("q", q)):
-            if type(value) not in (int, float) or not isfinite(value) or value < 0:
-                raise ValueError(name + " must be finite and >= 0")
+            if type(value) not in (int, float) or not 0 <= value <= float_info.max:
+                raise ValueError(name + " must be a finite nonnegative floating-point value")
         if rho > 1:
             raise ValueError("rho must be in [0, 1]")
         if type(workers) is not int or workers < 1:
@@ -85,31 +86,69 @@ class ACOSolver:
         self.seed = seed
         self.ants = ants
         self.rounds = rounds
-        self.budget = budget
         self.alpha = alpha
         self.beta = beta
         self.rho = rho
         self.q = q
         self.workers = workers
 
-    def construct_ant(self, grid, start, goal, bonus, rng):
+    def log_weights(self, u, options, goal, bonus, bonus_scale):
+        """Normalize relative weights before exponentiating extreme scores."""
+        exponent_scale = max(1.0, self.alpha, self.beta)
+        alpha = self.alpha / exponent_scale
+        beta = self.beta / exponent_scale
+        log_terms = []
+        for v in options:
+            pheromone = bonus[edge(u, v)]
+            if bonus_scale == 1.0:
+                log_tau = log1p(pheromone)
+            elif pheromone:
+                log_tau = log(bonus_scale) + log(pheromone + 1.0 / bonus_scale)
+            else:
+                log_tau = 0.0
+            log_terms.append((log_tau, log1p(octile(v, goal))))
+        reference_tau, reference_distance = max(
+            log_terms, key=lambda terms: alpha * terms[0] - beta * terms[1]
+        )
+        # Subtract each term separately so a large common heuristic term
+        # cannot erase the pheromone difference between equally distant cells.
+        differences = [
+            alpha * (log_tau - reference_tau) - beta * (distance - reference_distance)
+            for log_tau, distance in log_terms
+        ]
+        highest = max(differences)
+        return [exp((difference - highest) * exponent_scale) for difference in differences]
+
+    def construct_ant(self, grid, start, goal, bonus, rng, bonus_scale=1.0):
         """Build one ant's path; solve handles start == goal separately."""
         path = [start]
         seen = {start}
-        for _ in range(self.budget):
+        # Each reachable cell enters the stack at most once. Starting with one
+        # cell gives at most V - 1 pushes and V pops for V reachable cells.
+        while path:
             u = path[-1]
             options = [v for v in neighbors(grid, u) if v not in seen]
             if not options:
                 path.pop()
-                if not path:
-                    return None
                 continue
-            weights = []
-            for v in options:
-                tau = 1.0 + bonus[edge(u, v)]
-                eta = heuristic(v, goal)
-                weights.append(tau ** self.alpha * eta ** self.beta)
-            v = rng.choices(options, weights=weights, k=1)[0]
+            if bonus_scale == 1.0:
+                try:
+                    weights = []
+                    for v in options:
+                        tau = 1.0 + bonus[edge(u, v)]
+                        eta = heuristic(v, goal)
+                        weights.append(tau ** self.alpha * eta ** self.beta)
+                    if all(weights):
+                        v = rng.choices(options, weights=weights, k=1)[0]
+                    else:
+                        weights = None
+                except (OverflowError, ValueError):
+                    weights = None
+            else:
+                weights = None
+            if weights is None:
+                weights = self.log_weights(u, options, goal, bonus, bonus_scale)
+                v = rng.choices(options, weights=weights, k=1)[0]
             path.append(v)
             seen.add(v)
             if v == goal:
@@ -123,7 +162,7 @@ class ACOSolver:
         bonus.update(deposit)
 
     def solve(self, grid, start, goal):
-        """Return the best path found within the configured budget, or None."""
+        """Return the best path found by the colony, or None."""
         validate_input(grid, start, goal)
         if start == goal:
             return [start]
@@ -141,17 +180,23 @@ class ACOSolver:
         best = None
         best_cost = float("inf")
         map_ants = map if pool is None else pool.map
+        # An edge can receive at most q from each ant. Store the bonus in
+        # units of q when accumulating those deposits could overflow.
+        bonus_scale = 1.0
+        if self.q > 1.0 and self.ants * self.rounds > (float_info.max / 2) / self.q:
+            bonus_scale = self.q
+        deposit_rate = self.q / bonus_scale
         for round_index in range(1, self.rounds + 1):
             rngs = (Random(f"{self.seed}:{round_index}:{ant_index}")
                     for ant_index in range(1, self.ants + 1))
             paths = map_ants(self.construct_ant, repeat(grid), repeat(start),
-                             repeat(goal), repeat(bonus), rngs)
+                             repeat(goal), repeat(bonus), rngs, repeat(bonus_scale))
             deposit = Counter()
             for path in paths:
                 if path is None:
                     continue
                 cost = path_cost(path)
-                amount = self.q / cost
+                amount = deposit_rate / cost
                 for a, b in zip(path, path[1:]):
                     deposit[edge(a, b)] += amount
                 if cost < best_cost:
