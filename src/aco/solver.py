@@ -1,12 +1,28 @@
 """Ant colony optimization with per-instance configuration."""
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
-from itertools import repeat
-from math import exp, log, log1p, sqrt
+from dataclasses import dataclass, field
+from math import sqrt
 from random import Random
-from sys import float_info
+from time import perf_counter_ns
 
 DIAG = sqrt(2)
+MAX_COUNT = 1_000_000
+MAX_ALPHA = 8
+MAX_BETA = 128
+MIN_DEPOSIT_PARAMETER = 1e-12
+MAX_DEPOSIT_PARAMETER = 1_000_000
+
+
+@dataclass
+class ACOMetrics:
+    """Work done by the most recent solve call, aggregated across ants."""
+
+    solution_evaluations: int = 0
+    node_expansions: int = 0
+    candidate_evaluations: int = 0
+    backtracks: int = 0
+    best_cost_history: list[float | None] = field(default_factory=list)
+    runtime_ms: float = 0.0
 
 
 def validate_input(grid, start, goal):
@@ -72,17 +88,18 @@ class ACOSolver:
     """
 
     def __init__(self, *, seed=7, ants=12, rounds=15,
-                 alpha=1, beta=32, rho=0.2, q=10.0, workers=10):
+                 alpha=1, beta=32, rho=0.2, q=10.0, elite_weight=0):
         for name, value in (("ants", ants), ("rounds", rounds)):
-            if type(value) is not int or value < 0:
-                raise ValueError(name + " must be an integer >= 0")
-        for name, value in (("alpha", alpha), ("beta", beta), ("rho", rho), ("q", q)):
-            if type(value) not in (int, float) or not 0 <= value <= float_info.max:
-                raise ValueError(name + " must be a finite nonnegative floating-point value")
-        if rho > 1:
-            raise ValueError("rho must be in [0, 1]")
-        if type(workers) is not int or workers < 1:
-            raise ValueError("workers must be an integer >= 1")
+            if type(value) is not int or not 0 <= value <= MAX_COUNT:
+                raise ValueError(f"{name} must be an integer in [0, {MAX_COUNT}]")
+        for name, value, maximum in (("alpha", alpha, MAX_ALPHA), ("beta", beta, MAX_BETA),
+                                     ("rho", rho, 1)):
+            if type(value) not in (int, float) or not 0 <= value <= maximum:
+                raise ValueError(f"{name} must be a finite number in [0, {maximum}]")
+        for name, value in (("q", q), ("elite_weight", elite_weight)):
+            if type(value) not in (int, float) or (value != 0 and
+                    not MIN_DEPOSIT_PARAMETER <= value <= MAX_DEPOSIT_PARAMETER):
+                raise ValueError(f"{name} must be 0 or in [{MIN_DEPOSIT_PARAMETER}, {MAX_DEPOSIT_PARAMETER}]")
         self.seed = seed
         self.ants = ants
         self.rounds = rounds
@@ -90,65 +107,34 @@ class ACOSolver:
         self.beta = beta
         self.rho = rho
         self.q = q
-        self.workers = workers
+        self.elite_weight = elite_weight
+        self.metrics = ACOMetrics()
 
-    def log_weights(self, u, options, goal, bonus, bonus_scale):
-        """Normalize relative weights before exponentiating extreme scores."""
-        exponent_scale = max(1.0, self.alpha, self.beta)
-        alpha = self.alpha / exponent_scale
-        beta = self.beta / exponent_scale
-        log_terms = []
-        for v in options:
-            pheromone = bonus[edge(u, v)]
-            if bonus_scale == 1.0:
-                log_tau = log1p(pheromone)
-            elif pheromone:
-                log_tau = log(bonus_scale) + log(pheromone + 1.0 / bonus_scale)
-            else:
-                log_tau = 0.0
-            log_terms.append((log_tau, log1p(octile(v, goal))))
-        reference_tau, reference_distance = max(
-            log_terms, key=lambda terms: alpha * terms[0] - beta * terms[1]
-        )
-        # Subtract each term separately so a large common heuristic term
-        # cannot erase the pheromone difference between equally distant cells.
-        differences = [
-            alpha * (log_tau - reference_tau) - beta * (distance - reference_distance)
-            for log_tau, distance in log_terms
-        ]
-        highest = max(differences)
-        return [exp((difference - highest) * exponent_scale) for difference in differences]
-
-    def construct_ant(self, grid, start, goal, bonus, rng, bonus_scale=1.0):
+    def construct_ant(self, grid, start, goal, bonus, rng):
         """Build one ant's path; solve handles start == goal separately."""
         path = [start]
         seen = {start}
+        metrics = self.metrics
         # Each reachable cell enters the stack at most once. Starting with one
         # cell gives at most V - 1 pushes and V pops for V reachable cells.
         while path:
             u = path[-1]
+            metrics.node_expansions += 1
             options = [v for v in neighbors(grid, u) if v not in seen]
             if not options:
+                metrics.backtracks += 1
                 path.pop()
                 continue
-            if bonus_scale == 1.0:
-                try:
-                    weights = []
-                    for v in options:
-                        tau = 1.0 + bonus[edge(u, v)]
-                        eta = heuristic(v, goal)
-                        weights.append(tau ** self.alpha * eta ** self.beta)
-                    if all(weights):
-                        v = rng.choices(options, weights=weights, k=1)[0]
-                    else:
-                        weights = None
-                except (OverflowError, ValueError):
-                    weights = None
-            else:
-                weights = None
-            if weights is None:
-                weights = self.log_weights(u, options, goal, bonus, bonus_scale)
-                v = rng.choices(options, weights=weights, k=1)[0]
+            metrics.candidate_evaluations += len(options)
+            # Adjacent octile distances differ by at most sqrt(2), so the
+            # common rescaling keeps eta between 1/3 and 3 even far from goal.
+            current_h = 1.0 + octile(u, goal)
+            weights = []
+            for candidate in options:
+                tau = 1.0 + bonus[edge(u, candidate)]
+                eta = current_h * heuristic(candidate, goal)
+                weights.append(tau ** self.alpha * eta ** self.beta)
+            v = rng.choices(options, weights=weights, k=1)[0]
             path.append(v)
             seen.add(v)
             if v == goal:
@@ -157,52 +143,57 @@ class ACOSolver:
 
     def evaporate_and_deposit(self, bonus, deposit):
         """Evaporate only the bonus, then add this round's deposits in place."""
-        for e in bonus:
-            bonus[e] *= 1.0 - self.rho
+        retention = 1.0 - self.rho
+        for e in list(bonus):
+            remaining = bonus[e] * retention
+            if 1.0 + remaining == 1.0:
+                del bonus[e]
+            else:
+                bonus[e] = remaining
         bonus.update(deposit)
 
     def solve(self, grid, start, goal):
-        """Return the best path found by the colony, or None."""
-        validate_input(grid, start, goal)
-        if start == goal:
-            return [start]
-        if self.ants == 0 or self.rounds == 0:
-            return None
-        worker_count = min(self.workers, self.ants)
-        if worker_count == 1:
+        """Return a path or None and record the work done in self.metrics."""
+        self.metrics = ACOMetrics()
+        started = perf_counter_ns()
+        try:
+            validate_input(grid, start, goal)
+            if start == goal:
+                return [start]
+            if self.ants == 0 or self.rounds == 0:
+                return None
             return self.run_colony(grid, start, goal)
-        with ThreadPoolExecutor(max_workers=worker_count) as pool:
-            return self.run_colony(grid, start, goal, pool)
+        finally:
+            self.metrics.runtime_ms = (perf_counter_ns() - started) / 1e6
 
-    def run_colony(self, grid, start, goal, pool=None):
+    def run_colony(self, grid, start, goal):
         """Update pheromone only after consuming all ants in a fixed order."""
         bonus = Counter()
         best = None
         best_cost = float("inf")
-        map_ants = map if pool is None else pool.map
-        # An edge can receive at most q from each ant. Store the bonus in
-        # units of q when accumulating those deposits could overflow.
-        bonus_scale = 1.0
-        if self.q > 1.0 and self.ants * self.rounds > (float_info.max / 2) / self.q:
-            bonus_scale = self.q
-        deposit_rate = self.q / bonus_scale
         for round_index in range(1, self.rounds + 1):
-            rngs = (Random(f"{self.seed}:{round_index}:{ant_index}")
-                    for ant_index in range(1, self.ants + 1))
-            paths = map_ants(self.construct_ant, repeat(grid), repeat(start),
-                             repeat(goal), repeat(bonus), rngs, repeat(bonus_scale))
             deposit = Counter()
-            for path in paths:
+            for ant_index in range(1, self.ants + 1):
+                rng = Random(f"{self.seed}:{round_index}:{ant_index}")
+                path = self.construct_ant(grid, start, goal, bonus, rng)
                 if path is None:
                     continue
                 cost = path_cost(path)
-                amount = deposit_rate / cost
-                for a, b in zip(path, path[1:]):
-                    deposit[edge(a, b)] += amount
+                self.metrics.solution_evaluations += 1
+                if self.alpha and self.q:
+                    amount = self.q / cost
+                    for a, b in zip(path, path[1:]):
+                        deposit[edge(a, b)] += amount
                 if cost < best_cost:
                     best = path
                     best_cost = cost
-            self.evaporate_and_deposit(bonus, deposit)
+            if self.alpha and self.q:
+                if best is not None and self.elite_weight:
+                    amount = self.elite_weight * self.q / best_cost
+                    for a, b in zip(best, best[1:]):
+                        deposit[edge(a, b)] += amount
+                self.evaporate_and_deposit(bonus, deposit)
+            self.metrics.best_cost_history.append(best_cost if best is not None else None)
         return best
 
 

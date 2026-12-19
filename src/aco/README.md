@@ -41,31 +41,39 @@ solver = ACOSolver(
     beta=32,      # Mức ảnh hưởng heuristic
     rho=0.2,      # Tỉ lệ bay hơi bonus pheromone
     q=10.0,       # Lượng rải cơ sở: mỗi cạnh nhận q / path_cost
-    workers=10,   # Số luồng worker tối đa
+    elite_weight=0,  # 0 dùng ACO cơ bản, số dương tăng pheromone trên đường tốt nhất
 )
 
 path = solver.solve(grid, start, goal)
+print(solver.metrics)
 ```
 
-`ants` và `rounds` là số nguyên không âm. `alpha`, `beta` và `q` hữu hạn và không âm. `rho` thuộc `[0, 1]`.
+`ants` và `rounds` là số nguyên từ 0 đến 1.000.000. `alpha` thuộc `[0, 8]`, `beta` thuộc `[0, 128]`, và `rho` thuộc `[0, 1]`. `q` và `elite_weight` nhận 0 hoặc giá trị trong `[1e-12, 1e6]`.
 
 Mỗi kiến dừng khi tới đích hoặc khi stack đường đi rỗng. Với `V` là số ô có thể tới từ điểm đầu, mỗi kiến tiến tối đa `V - 1` lần và quay lui tối đa `V` lần vì mỗi ô chỉ được thêm vào stack một lần. Tổng số lượt xử lý tối đa là `2V - 1`.
 
-`workers` là số nguyên dương, mặc định là `10`. Đặt `workers=1` để chạy tuần tự. Số luồng worker tối đa bằng số kiến trong một vòng.
+Các kiến chạy tuần tự và đọc cùng pheromone trong một vòng. Sau khi chấm mọi đường tới đích, solver bay hơi pheromone cũ và cộng lượng rải mới. Với `elite_weight > 0`, đường tốt nhất từ đầu còn được rải thêm `elite_weight * q / best_cost` trên mỗi cạnh. Đặt `alpha=0` để chạy ablation chỉ dùng heuristic. Trường hợp này bỏ qua việc cập nhật pheromone.
 
-Mỗi lần gọi `solver.solve()` khởi tạo lại pheromone và tạo một bộ sinh số ngẫu nhiên cho từng kiến theo `seed`, số vòng và số thứ tự của kiến. Với cùng đầu vào và các tham số tìm kiếm, thay đổi `workers` vẫn cho cùng kết quả trong cùng môi trường chạy.
+Mỗi lần gọi `solver.solve()` khởi tạo lại pheromone và tạo bộ sinh số ngẫu nhiên cho từng kiến theo `seed`, số vòng và số thứ tự của kiến. Heuristic dùng trong chọn bước là `(1 + h(u)) / (1 + h(v))`. Nhân mọi trọng số với cùng một hệ số giữ nguyên phân phối trong số học chính xác. Sai số dấu phẩy động có thể đổi đường giữa hai phiên bản ở cùng seed.
 
-Khi benchmark ACO, chạy tối thiểu 30 lần cho mỗi instance với các seed được ghi lại:
+Hai ô kề chênh khoảng cách octile tối đa √2, nên tỉ số heuristic nằm trong khoảng an toàn `[1/3, 3]`. Với miền tham số trên, một cạnh nhận tổng bonus tối đa `2e18`, kể cả phần rải thêm của elite. Do đó trọng số dương tối thiểu `3**(-128)`, còn tổng tối đa của tám trọng số nhỏ hơn `1e210`. Cả hai nằm trong miền số chuẩn của float 64 bit. Sau bay hơi, solver bỏ bonus nếu cộng vào 1 vẫn làm tròn thành 1, giúp tránh tích lũy số quá nhỏ. Xác suất cực thấp vẫn chịu giới hạn độ phân giải của bộ lấy mẫu float.
 
-```python
-for seed in range(30):
-    path = ACOSolver(seed=seed).solve(grid, start, goal)
-    # Kiểm tra đường hợp lệ, tính lại cost và đo runtime trong benchmark chung.
-```
+## 3. Metric và benchmark
 
-ACO không bảo đảm đường đi tối ưu. Phiên bản hiện tại trả đường đi, chưa cung cấp số lần đánh giá trạng thái hoặc lịch sử hội tụ.
+Các trường trong `solver.metrics` được reset đầu mỗi lần gọi `solve()`.
 
-## 3. Các hàm và phương thức chính (`solver.py`)
+| Trường | Ý nghĩa |
+|---|---|
+| `solution_evaluations` | Số đường tới đích được tính chi phí, gồm cả các đường trùng nhau |
+| `node_expansions` | Số lượt xét danh sách ô kề, gồm những lượt dẫn đến quay lui |
+| `candidate_evaluations` | Số ô kề chưa thăm được tính trọng số |
+| `backtracks` | Số lượt lấy một ô ra khỏi stack |
+| `best_cost_history` | Chi phí tốt nhất từ đầu sau mỗi vòng. Dùng `None` khi chưa có nghiệm và danh sách rỗng khi không chạy vòng nào |
+| `runtime_ms` | Thời gian lời gọi `solve()`, gồm kiểm tra đầu vào |
+
+`solution_evaluations` đếm đường hoàn chỉnh, còn `node_expansions` đếm lượt xét ô trong quá trình dựng đường. Chạy benchmark từ gốc repo bằng `python -m experiments.aco_benchmark`. Runner sàng lọc `elite_weight` trên nhóm ca riêng, rồi đo ACO cơ bản, Elitist ACO và `alpha=0` trên hai họ MovingAI với 30 seed mỗi ca. Dữ liệu từng lượt, thống kê và đường hội tụ lưu trong `output/aco-benchmark/results.json`.
+
+## 4. Các hàm và phương thức chính (`solver.py`)
 
 | Hàm / Phương thức | Chức năng |
 |---|---|
@@ -80,7 +88,7 @@ ACO không bảo đảm đường đi tối ưu. Phiên bản hiện tại trả
 | `ACOSolver.solve(grid, start, goal)` | Tìm đường với cấu hình của đối tượng |
 | `solve(grid, start, goal)` | Giao diện chung, dùng `ACOSolver` mặc định |
 
-## 4. Chạy Unit Tests
+## 5. Chạy Unit Tests
 
 Chạy từ thư mục gốc dự án:
 

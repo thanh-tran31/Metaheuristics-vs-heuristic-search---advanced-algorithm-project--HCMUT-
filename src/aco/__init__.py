@@ -1,4 +1,4 @@
 """ACO pathfinding package."""
-from .solver import ACOSolver, solve
+from .solver import ACOMetrics, ACOSolver, solve
 
-__all__ = ["ACOSolver", "solve"]
+__all__ = ["ACOMetrics", "ACOSolver", "solve"]

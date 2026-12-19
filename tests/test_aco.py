@@ -2,6 +2,7 @@ import copy
 import heapq
 import itertools
 import math
+import sys
 import unittest
 from collections import Counter
 from src.aco import ACOSolver, solve
@@ -174,6 +175,12 @@ class SolverTests(unittest.TestCase):
         with patch("src.aco.solver.neighbors", wraps=neighbors) as visited:
             self.assertEqual(solver.solve(grid, start, goal), [start, goal])
         self.assertEqual([call.args[1] for call in visited.call_args_list], [start, (0, 0), start])
+        self.assertEqual(solver.metrics.node_expansions, 3)
+        self.assertEqual(solver.metrics.candidate_evaluations, 3)
+        self.assertEqual(solver.metrics.backtracks, 1)
+        self.assertEqual(solver.metrics.solution_evaluations, 1)
+        self.assertEqual(solver.metrics.best_cost_history, [1.0])
+        self.assertGreater(solver.metrics.runtime_ms, 0)
 
     def test_disconnected_ant_exhausts_reachable_cells(self):
         reachable = 514
@@ -182,22 +189,45 @@ class SolverTests(unittest.TestCase):
         with patch("src.aco.solver.neighbors", wraps=neighbors) as visited:
             self.assertIsNone(solver.solve(grid, (0, 0), (reachable + 1, 0)))
         self.assertEqual(visited.call_count, 2 * reachable - 1)
+        self.assertEqual(solver.metrics.backtracks, reachable)
+        self.assertEqual(solver.metrics.solution_evaluations, 0)
+        self.assertEqual(solver.metrics.best_cost_history, [None])
 
-    def test_extreme_finite_weights_and_deposits(self):
-        grid, start, goal = [[0, 0, 0]], (0, 0), (2, 0)
-        for parameters in (dict(alpha=1e308), dict(beta=1e308), dict(q=1e308),
-                           dict(alpha=1e308, beta=1e308, q=1e308, rho=1)):
-            for workers in (1, 4):
-                with self.subTest(parameters=parameters, workers=workers):
-                    solver = ACOSolver(ants=4, rounds=2, workers=workers, **parameters)
-                    self.assertEqual(solver.solve(grid, start, goal), [(0, 0), (1, 0), (2, 0)])
+    def test_weights_stay_normal_at_parameter_limits(self):
+        start, goal = (1_000_000, 0), (0, 0)
+        options = [(start[0] - 1, 0), (start[0] + 1, 0)]
+        # The prior unscaled heuristic would underflow at this distance.
+        self.assertEqual(heuristic(options[0], goal) ** 128, 0.0)
+        bonus = Counter({edge(start, options[0]): 2e18})
+        solver = ACOSolver(alpha=8, beta=128, q=1_000_000, elite_weight=1_000_000)
+        rng = Random(0)
+        with patch.object(rng, "choices", wraps=rng.choices) as sample:
+            with patch("src.aco.solver.neighbors",
+                       side_effect=lambda grid, point: options if point == start else ()):
+                self.assertIsNone(solver.construct_ant(None, start, goal, bonus, rng))
+        weights = sample.call_args_list[0].kwargs["weights"]
+        self.assertTrue(all(math.isfinite(w) and w >= sys.float_info.min for w in weights))
+        self.assertTrue(math.isfinite(sum(weights)))
 
-    def test_normalized_weights_preserve_pheromone_at_equal_distances(self):
-        current, goal = (1, 2), (1, 0)
-        options = [(0, 2), (2, 2)]
-        bonus = Counter({edge(current, options[0]): 3.0})
-        weights = ACOSolver(beta=1e308).log_weights(current, options, goal, bonus, 1.0)
-        self.assertAlmostEqual(weights[0] / weights[1], 4.0)
+    def test_elitist_deposits_only_on_the_global_best_path(self):
+        grid, start, goal = [[0, 0], [0, 0]], (0, 0), (1, 1)
+        best = [start, goal]
+        rest = [start, (1, 0), goal]
+        solver = ACOSolver(ants=2, rounds=2, q=10, elite_weight=3)
+        with patch.object(solver, "construct_ant", side_effect=[best, rest, rest, rest]):
+            with patch.object(solver, "evaporate_and_deposit",
+                              wraps=solver.evaporate_and_deposit) as update:
+                self.assertEqual(solver.solve(grid, start, goal), best)
+        second_round = update.call_args_list[1].args[1]
+        self.assertAlmostEqual(second_round[edge(start, goal)], 30 / _REFERENCE_DIAG)
+        self.assertAlmostEqual(second_round[edge(start, (1, 0))], 10)
+        self.assertEqual(solver.metrics.solution_evaluations, 4)
+        self.assertEqual(solver.metrics.best_cost_history, [_REFERENCE_DIAG, _REFERENCE_DIAG])
+
+    def test_alpha_zero_ablation_ignores_elite_weight(self):
+        baseline = ACOSolver(seed=3, alpha=0).solve(GRID, START, GOAL)
+        elitist = ACOSolver(seed=3, alpha=0, elite_weight=5).solve(GRID, START, GOAL)
+        self.assertEqual(baseline, elitist)
 
     def test_unique_corridor(self):
         grid = [[0, 0, 0], [1, 1, 0], [0, 0, 0]]
@@ -221,12 +251,10 @@ class SolverTests(unittest.TestCase):
             for seed in range(30):
                 with self.subTest(seed=seed, grid=grid):
                     kwargs = dict(seed=seed, ants=3, rounds=3)
-                    sequential = ACOSolver(workers=1, **kwargs).solve(grid, start, goal)
-                    parallel = ACOSolver(workers=10, **kwargs).solve(grid, start, goal)
+                    sequential = ACOSolver(**kwargs).solve(grid, start, goal)
                     self.assertEqual(sequential, reference_solve(grid, start, goal, **kwargs))
-                    self.assertEqual(parallel, sequential)
-                    if parallel is not None:
-                        self.assert_valid_path(grid, start, goal, parallel)
+                    if sequential is not None:
+                        self.assert_valid_path(grid, start, goal, sequential)
 
     def test_all_128_small_maps_reachability(self):
         # Keep start/goal free; check all 2^7 obstacle layouts on the 3x3 grid.
@@ -256,8 +284,14 @@ class SolverTests(unittest.TestCase):
     def test_reusing_instance_starts_fresh_search(self):
         solver = ACOSolver(seed=7, ants=3, rounds=3)
         first = solver.solve(GRID, START, GOAL)
+        history = solver.metrics.best_cost_history
+        self.assertEqual(history, sorted(history, reverse=True))
         solver.solve([[0]], (0, 0), (0, 0))
+        self.assertEqual(solver.metrics.best_cost_history, [])
+        self.assertEqual(solver.metrics.node_expansions, 0)
+        self.assertEqual(solver.metrics.solution_evaluations, 0)
         self.assertEqual(first, solver.solve(GRID, START, GOAL))
+        self.assertEqual(solver.metrics.best_cost_history, history)
 
     def test_invalid_input_and_parameters(self):
         for grid, start, goal in [([], (0, 0), (0, 0)), ([[0], [0, 0]], (0, 0), (0, 0)),
@@ -265,7 +299,10 @@ class SolverTests(unittest.TestCase):
                                   ([[0]], (-1, 0), (0, 0))]:
             with self.assertRaises(ValueError):
                 solve(grid, start, goal)
-        for kwargs in (dict(rho=1.1), dict(beta=-1), dict(ants=1.5), dict(rounds=True), dict(alpha=float("nan")), dict(q=-1), dict(workers=0), dict(workers=-1), dict(workers=True), dict(workers=1.5)):
+        for kwargs in (dict(rho=1.1), dict(beta=-1), dict(beta=129), dict(ants=1.5),
+                       dict(ants=1_000_001), dict(rounds=True), dict(alpha=float("nan")),
+                       dict(alpha=9), dict(q=-1), dict(q=1e-300), dict(q=1e308),
+                       dict(elite_weight=-1), dict(elite_weight=1e-300)):
             with self.assertRaises(ValueError):
                 ACOSolver(**kwargs)
         with self.assertRaises(ValueError):
