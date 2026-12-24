@@ -1,0 +1,615 @@
+
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage{float}
+\usepackage{adjustbox}
+% --- CẤU HÌNH FONT & TIẾNG VIỆT (XELATEX) ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman} 
+\usepackage[vietnamese]{babel}
+
+% --- CẤU HÌNH TRANG & ĐỊNH DẠNG ---
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% --- TOÁN HỌC & KÝ HIỆU ---
+\usepackage{amsmath, amssymb, amsthm}
+\newtheorem{lemma}{Bổ đề}
+\newtheorem{theorem}{Định lý}
+
+% --- MÃ GIẢ (PSEUDOCODE) ---
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Thuật toán}
+
+% --- BẢNG BIỂU & HÌNH ẢNH ---
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+
+%--- flow chart ----
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% Macro làm nổi bật các mục cần điền số liệu/hình ảnh
+\newcommand{\placeholder}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% --- THÔNG TIN TIÊU ĐỀ ---
+\title{\textbf{BÁO CÁO CHUYÊN ĐỀ:\\THUẬT TOÁN TÌM ĐƯỜNG MỌI GÓC ĐỘ THETA*}\\
+\large \textit{(Phần đóng góp của thành viên phụ trách Theta* — Chủ đề 4: Metaheuristics vs Heuristic Search)}}
+\author{Thành viên phụ trách: \placeholder{Trần Tuấn Thành}\\
+        \small Mã số sinh viên: \placeholder{2670370}
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Giới thiệu \& Động lực nghiên cứu}
+
+\begin{itemize}
+    \item \textbf{Bối cảnh bài toán:} Trong lập kế hoạch đường đi (Path Planning) trên lưới 2D (8-connected grid), các thuật toán truyền thống như $A^*$ ép buộc đường đi phải bám theo các cạnh của lưới, giới hạn góc chuyển hướng ở các bội số của $45^\circ$. Điều này làm đường đi dài hơn thực tế và có nhiều điểm gấp khúc không tự nhiên.
+    \item \textbf{Ý tưởng cốt lõi của Theta*:} Kết hợp tốc độ lan truyền thông tin trên lưới của $A^*$ với khả năng nối thẳng bất kỳ góc độ (any-angle) của đồ thị tầm nhìn (Visibility Graphs). Theta* cho phép nút cha ($\text{parent}$) của một đỉnh là bất kỳ đỉnh nào trên lưới miễn là có tầm nhìn thẳng ($\text{LineOfSight}$), thay vì bắt buộc phải là hàng xóm trực tiếp như $A^*$.
+    \item \textbf{Phạm vi trình bày:} Phân tích chi tiết \textbf{Basic Theta*} (biến thể tiêu chuẩn, cân bằng tốt nhất giữa tốc độ và độ dài đường đi) và đối chiếu ngắn gọn với \textbf{Angle-Propagation Theta* (AP Theta*)}.
+\end{itemize}
+
+\section{Định nghĩa hình thức bài toán (Problem Formulation)}
+
+\begin{itemize}
+    \item \textbf{Không gian biểu diễn (Input):}
+    \begin{itemize}
+        \item Lưới 2D gồm các ô kích thước đồng nhất được gán nhãn tự do (\textit{unblocked}) hoặc vật cản (\textit{blocked}).
+        \item Tập đỉnh $V$: Các góc của ô lưới.
+        \item Đỉnh xuất phát $s_{\text{start}} \in V$ và đỉnh đích $s_{\text{goal}} \in V$.
+        \item Hàm tầm nhìn thẳng $\text{LineOfSight}(s, s')$: Trả về $\text{True}$ nếu đoạn thẳng nối $s$ và $s'$ không đi xuyên qua phần bên trong của bất kỳ ô vật cản nào và không đi lọt qua khe giữa hai ô vật cản chung cạnh.
+    \end{itemize}
+    \item \textbf{Đầu ra (Output):} Một chuỗi đỉnh $\pi = [s_0, s_1, \dots, s_k]$ với $s_0 = s_{\text{start}}$, $s_k = s_{\text{goal}}$ sao cho mọi đoạn nối liên tiếp $(s_i, s_{i+1})$ đều thỏa mãn $\text{LineOfSight}(s_i, s_{i+1}) = \text{True}$.
+    \item \textbf{Hàm mục tiêu (Objective Function):} Tối thiểu hóa tổng độ dài đường đi theo khoảng cách Euclidean:
+    \begin{equation}
+        \min \sum_{i=0}^{k-1} c(s_i, s_{i+1}), \quad \text{với } c(a, b) = \sqrt{(a.x - b.x)^2 + (a.y - b.y)^2}
+    \end{equation}
+    \item \textbf{Độ phức tạp bài toán:} Bài toán tìm đường ngắn nhất mọi góc độ trên lưới 2D thuộc lớp độ phức tạp $\mathbf{P}$ (có thể giải chính xác trong thời gian đa thức bằng thuật toán Dijkstra hoặc $A^*$ trên đồ thị tầm nhìn Visibility Graph với độ phức tạp $O(|V|^2 \log |V|)$ hoặc $O(m^{5/3})$ theo \cite{mitchell1991}).
+\end{itemize}
+
+\section{Thiết kế thuật toán \& Mã giả (Algorithms)}
+
+\subsection{Cơ chế tính giá trị $g(s)$, $h(s)$ và cập nhật đỉnh}
+
+\begin{itemize}
+    \item \textbf{Hàm Heuristic $h(s)$:} Sử dụng khoảng cách đường thẳng Euclidean từ đỉnh $s$ đến đích:
+    \begin{equation}
+        h(s) = c(s, s_{\text{goal}})
+    \end{equation}
+    \textit{(Lưu ý: Không dùng khoảng cách Octile như $A^*$ trên lưới vì Octile có thể lớn hơn chi phí đường đi thẳng thực tế, làm vi phạm tính chấp nhận được -- admissibility).}
+    
+    \item \textbf{Hàm chi phí $g(s)$ và 2 ứng viên đường đi (\texttt{UpdateVertex}):} Khi mở rộng đỉnh $s$ và xét hàng xóm nhìn thấy được $s'$, Basic Theta* xét 2 phương án:
+    \begin{itemize}
+        \item \textbf{Path 1 (Đường đi lưới như $A^*$):} Đi qua $s$ rồi tới $s'$.
+        \begin{equation}
+            g_{\text{cand}, 1} = g(s) + c(s, s')
+        \end{equation}
+        \item \textbf{Path 2 (Đường đi mọi góc độ):} Đi thẳng từ $\text{parent}(s)$ tới $s'$ nếu $\text{LineOfSight}(\text{parent}(s), s') = \text{True}$.
+        \begin{equation}
+            g_{\text{cand}, 2} = g(\text{parent}(s)) + c(\text{parent}(s), s')
+        \end{equation}
+    \end{itemize}
+    \textit{(Theo bất đẳng thức tam giác, $g_{\text{cand}, 2} \le g_{\text{cand}, 1}$ trên lưới có chi phí đồng nhất).}
+\end{itemize}
+\subsection{Mã giả Basic Theta*}
+
+\medskip
+\noindent\hrulefill
+\par\noindent\textbf{Thuật toán 1:} Thuật toán Basic Theta*
+\par\vspace{-0.4em}\noindent\hrulefill
+\begin{algorithmic}[1]
+\small
+\Procedure{Main}{}
+    \State $g(s_{\text{start}}) \gets 0$; $\text{parent}(s_{\text{start}}) \gets s_{\text{start}}$
+    \State $\text{open} \gets \emptyset$; $\text{open.Insert}(s_{\text{start}}, g(s_{\text{start}}) + h(s_{\text{start}}))$
+    \State $\text{closed} \gets \emptyset$
+    \While{$\text{open} \neq \emptyset$}
+        \State $s \gets \text{open.Pop}()$
+        \If{$s = s_{\text{goal}}$}
+            \State \Return $\text{ReconstructPath}(s_{\text{goal}})$
+        \EndIf
+        \State $\text{closed} \gets \text{closed} \cup \{s\}$
+        \ForAll{$s' \in \text{nghbrs\_vis}(s)$}
+            \If{$s' \notin \text{closed}$}
+                \If{$s' \notin \text{open}$}
+                    \State $g(s') \gets \infty$; $\text{parent}(s') \gets \text{NULL}$
+                \EndIf
+                \State $\text{UpdateVertex}(s, s')$
+            \EndIf
+        \EndFor
+    \EndWhile
+    \State \Return \texttt{No path found}
+\EndProcedure
+
+\Statex
+
+\Procedure{UpdateVertex}{$s, s'$}
+    \If{$\text{LineOfSight}(\text{parent}(s), s')$} \Comment{Path 2: Any-angle shortcut}
+        \If{$g(\text{parent}(s)) + c(\text{parent}(s), s') < g(s')$}
+            \State $g(s') \gets g(\text{parent}(s)) + c(\text{parent}(s), s')$
+            \State $\text{parent}(s') \gets \text{parent}(s)$
+            \If{$s' \in \text{open}$} $\text{open.Remove}(s')$ \EndIf
+            \State $\text{open.Insert}(s', g(s') + h(s'))$
+        \EndIf
+    \Else \Comment{Path 1: Standard $A^*$ grid step}
+        \If{$g(s) + c(s, s') < g(s')$}
+            \State $g(s') \gets g(s) + c(s, s')$
+            \State $\text{parent}(s') \gets s$
+            \If{$s' \in \text{open}$} $\text{open.Remove}(s')$ \EndIf
+            \State $\text{open.Insert}(s', g(s') + h(s'))$
+        \EndIf
+    \EndIf
+\EndProcedure
+\end{algorithmic}
+\vspace{-0.3em}\noindent\hrulefill
+\clearpage
+\subsection{Flowchart Theta star}
+
+% --- ĐỊNH NGHĨA STYLE CHO FLOWCHART ---
+
+\tikzset{
+  startend/.style = {
+    rectangle, rounded corners=6pt,
+    minimum width=3.4cm, minimum height=0.8cm,
+    text centered, draw=blue!60!black, fill=blue!8,
+    font=\footnotesize\sffamily, line width=0.8pt
+  },
+ process/.style = {
+  rectangle,
+  minimum width=3.6cm, minimum height=0.8cm,
+  text centered, draw=darkgray, fill=gray!8,
+  font=\footnotesize\sffamily, line width=0.8pt,
+  inner sep=5pt
+},
+decision/.style = {
+  diamond, aspect=2.6,
+  minimum width=4.4cm, minimum height=1.25cm,
+  text width=3.5cm, align=center,
+  draw=orange!85!black, fill=yellow!12,
+  font=\scriptsize\sffamily, line width=0.8pt,
+  inner sep=2pt
+},
+  subproc/.style = {
+    rectangle,
+    minimum width=3.8cm, minimum height=0.8cm,
+    text centered, draw=teal!70!black, fill=teal!7,
+    font=\footnotesize\sffamily, line width=0.8pt,
+    inner sep=5pt
+  },
+ decision/.style = {
+  diamond, aspect=2.6,
+  minimum width=4.4cm, minimum height=1.25cm,
+  text width=3.5cm, align=center,
+  draw=orange!85!black, fill=yellow!12,
+  font=\scriptsize\sffamily, line width=0.8pt,
+  inner sep=2pt
+},
+  arrow/.style = {
+    -{Stealth[length=5pt, width=4pt]},
+    draw=black!80, line width=0.8pt
+  },
+  lbl/.style = {
+    font=\scriptsize\sffamily\bfseries,
+    fill=white, inner sep=1.5pt
+  }
+}
+
+% --- HÌNH 1: LUỒNG CHÍNH SOLVE ---
+% --- HÌNH 1: LUỒNG CHÍNH SOLVE ---
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.85\textheight}
+\begin{tikzpicture}[node distance=0.55cm and 1.4cm]
+
+  \node[startend] (start) {Bắt đầu: \texttt{solve(grid, start, goal)}};
+  \node[process, below=of start] (validate) {Kiểm tra hợp lệ bản đồ (\texttt{\_validate})};
+  \node[decision, below=of validate] (check_same) {\texttt{start == goal}?};
+  \node[startend, right=1.8cm of check_same] (ret_start) {Trả về \texttt{start}};
+
+  \node[process, below=0.75cm of check_same, align=left] (init) {%
+    \textbf{Khởi tạo:}\\
+    \texttt{open\_set = PriorityQueue()}\\
+    \texttt{g\_score[start] = 0.0}; \quad \texttt{parent[start] = start}\\
+    \texttt{closed = set()}\\
+    \texttt{open\_set.Insert(start, h(start, goal))}%
+  };
+
+  \node[decision, below=0.7cm of init] (while_open) {\texttt{open\_set} không rỗng?};
+  \node[startend, right=1.6cm of while_open, align=center] (ret_none) {Trả về \texttt{None}\\(Không có đường)};
+
+  \node[process, below=0.7cm of while_open] (pop_cur) {\texttt{current = open\_set.pop()}};
+  \node[decision, below=of pop_cur] (check_goal) {\texttt{current == goal}?};
+
+  \node[process, right=1.5cm of check_goal, align=center] (reconstruct) {%
+    \texttt{reconstruct\_path(parent, current)}\\
+    \scriptsize (Truy vết ngược \texttt{parent} \& đảo ngược)%
+  };
+  \node[startend, below=0.45cm of reconstruct] (ret_path) {Trả về danh sách đỉnh đường đi};
+
+  \node[process, below=0.7cm of check_goal] (add_closed) {\texttt{closed.add(current)}};
+  \node[process, below=of add_closed, align=center] (get_nb) {%
+    Lấy danh sách \texttt{neighbor} hợp lệ\\
+    \texttt{get\_neighbors(grid, current)}\\
+    \scriptsize (8 hướng, không cắt góc vật cản)%
+  };
+
+  \node[decision, below=0.7cm of get_nb] (loop_nb) {Còn \texttt{neighbor}\\chưa xét?};
+  \node[decision, below=0.7cm of loop_nb] (check_closed) {\texttt{neighbor} $\in$ \texttt{closed}?};
+  \node[subproc, below=0.7cm of check_closed, align=center] (call_update) {%
+    Gọi \texttt{\_update\_vertex(current, neighbor)}\\
+    \scriptsize (Xem Hình~\ref{fig:flow_update})%
+  };
+
+  % Nối các mũi tên chính
+  \draw[arrow] (start) -- (validate);
+  \draw[arrow] (validate) -- (check_same);
+  \draw[arrow] (check_same) -- node[lbl, above] {Đúng} (ret_start);
+  \draw[arrow] (check_same) -- node[lbl, right] {Sai} (init);
+  \draw[arrow] (init) -- (while_open);
+  \draw[arrow] (while_open) -- node[lbl, above] {Sai} (ret_none);
+  \draw[arrow] (while_open) -- node[lbl, right] {Đúng} (pop_cur);
+  \draw[arrow] (pop_cur) -- (check_goal);
+  \draw[arrow] (check_goal) -- node[lbl, above] {Đúng} (reconstruct);
+  \draw[arrow] (reconstruct) -- (ret_path);
+  \draw[arrow] (check_goal) -- node[lbl, right] {Sai} (add_closed);
+  \draw[arrow] (add_closed) -- (get_nb);
+  \draw[arrow] (get_nb) -- (loop_nb);
+  \draw[arrow] (loop_nb) -- node[lbl, right] {Còn} (check_closed);
+  \draw[arrow] (check_closed) -- node[lbl, right] {Sai} (call_update);
+
+  % Nhánh quay lại vòng lặp neighbor
+  \draw[arrow] (check_closed.west) -- ++(-0.9cm, 0) node[lbl, above, pos=0.5] {Đúng} |- ($(loop_nb.west) + (-0.9cm, 0)$) -- (loop_nb.west);
+  \draw[arrow] (call_update.west) -- ++(-1.2cm, 0) |- ($(loop_nb.west) + (-1.2cm, 0)$) -- (loop_nb.west);
+
+  % Nhánh hết neighbor -> quay lại while_open
+  \draw[arrow] (loop_nb.east) -- node[lbl, above] {Hết} ++(1.1cm, 0) |- (while_open.east);
+
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Lưu đồ thuật toán chính \texttt{solve(grid, start, goal)}.}
+\label{fig:flow_main}
+\end{figure}
+
+% --- HÌNH 2: NHÁNH _UPDATE_VERTEX ---
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 1.5cm]
+
+  \node[startend] (u_start) {Vào \texttt{\_update\_vertex(current, neighbor)}};
+  \node[process, below=of u_start] (get_p) {\texttt{p = parent[current]}};
+  \node[decision, below=0.7cm of get_p] (check_los) {\texttt{has\_line\_of\_sight(grid, p, neighbor)}?};
+
+  \node[process, below left=0.85cm and 0.8cm of check_los] (set_p) {\texttt{base = p}};
+  \node[process, below right=0.85cm and 0.8cm of check_los] (set_c) {\texttt{base = current}};
+
+  \node[process, below=2.0cm of check_los] (calc_g) {\texttt{new\_g = g\_score[base] + c(base, neighbor)}};
+  \node[decision, below=0.7cm of calc_g] (cmp_g) {\texttt{new\_g < g\_score.get(neighbor, $\infty$)}?};
+
+  \node[process, below=0.75cm of cmp_g, align=left] (upd_node) {%
+    \texttt{g\_score[neighbor] = new\_g}\\
+    \texttt{parent[neighbor] = base}%
+  };
+  \node[decision, below=0.7cm of upd_node] (in_open) {\texttt{neighbor} $\in$ \texttt{open\_set}?};
+  \node[process, below=0.7cm of in_open] (rem_open) {\texttt{open\_set.remove(neighbor)}};
+  \node[process, below=0.7cm of rem_open] (ins_open) {\texttt{open\_set.Insert(neighbor, new\_g + h(neighbor, goal))}};
+  \node[startend, below=of ins_open] (u_end) {Xong $\to$ Xét \texttt{neighbor} tiếp theo};
+
+  % Mũi tên
+  \draw[arrow] (u_start) -- (get_p);
+  \draw[arrow] (get_p) -- (check_los);
+  \draw[arrow] (check_los.west) -| node[lbl, above, pos=0.2, xshift=-0.25cm] {Đúng (Path 2)} (set_p.north);
+  \draw[arrow] (check_los.east) -| node[lbl, above, pos=0.2, xshift=0.25cm] {Sai (Path 1)} (set_c.north);
+  \draw[arrow] (set_p.south) -- ++(0, -0.35cm) -| (calc_g.north);
+  \draw[arrow] (set_c.south) -- ++(0, -0.35cm) -| (calc_g.north);
+
+  \draw[arrow] (calc_g) -- (cmp_g);
+  \draw[arrow] (cmp_g) -- node[lbl, right] {Đúng} (upd_node);
+  \draw[arrow] (cmp_g.east) -- ++(1.3cm, 0) node[lbl, above, pos=0.4] {Sai} |- (u_end.east);
+
+  \draw[arrow] (upd_node) -- (in_open);
+  \draw[arrow] (in_open) -- node[lbl, right] {Đúng} (rem_open);
+  \draw[arrow] (rem_open) -- (ins_open);
+  \draw[arrow] (in_open.west) -- ++(-1.1cm, 0) node[lbl, above, pos=0.4] {Sai} |- (ins_open.west);
+  \draw[arrow] (ins_open) -- (u_end);
+
+\end{tikzpicture}
+\caption{Lưu đồ hàm cập nhật đỉnh \texttt{\_update\_vertex(current, neighbor)}.}
+\label{fig:flow_update}
+\end{figure}
+
+\subsection{Thuật toán kiểm tra tầm nhìn (\texttt{LineOfSight})}
+
+Sử dụng thuật toán vẽ đoạn thẳng Bresenham trên lưới \cite{bresenham1965}, chỉ dùng các phép toán số nguyên và logic để duyệt qua các ô lưới mà đoạn thẳng $\overline{ss'}$ cắt qua, tránh sai số dấu phẩy động.
+
+\medskip
+\noindent\hrulefill
+\par\noindent\textbf{Thuật toán 2:} Kiểm tra tầm nhìn thẳng \texttt{LineOfSight}($s, s'$)
+\par\vspace{-0.4em}\noindent\hrulefill
+\begin{algorithmic}[1]
+\small
+\Procedure{LineOfSight}{$s, s'$}
+    \State $x_0 \gets s.x$; \quad $y_0 \gets s.y$
+    \State $x_1 \gets s'.x$; \quad $y_1 \gets s'.y$
+    \State $dy \gets y_1 - y_0$
+    \State $dx \gets x_1 - x_0$
+    \State $f \gets 0$
+
+    \If{$dy < 0$}
+        \State $dy \gets -dy$; \quad $sy \gets -1$
+    \Else
+        \State $sy \gets 1$
+    \EndIf
+
+    \If{$dx < 0$}
+        \State $dx \gets -dx$; \quad $sx \gets -1$
+    \Else
+        \State $sx \gets 1$
+    \EndIf
+
+    \If{$dx \ge dy$}
+        \While{$x_0 \neq x_1$}
+            \State $f \gets f + dy$
+            \If{$f \ge dx$}
+                \If{$\text{grid}\!\left(x_0 + \frac{sx - 1}{2},\, y_0 + \frac{sy - 1}{2}\right)$}
+                    \State \Return \textbf{false}
+                \EndIf
+                \State $y_0 \gets y_0 + sy$
+                \State $f \gets f - dx$
+            \EndIf
+            \If{$f \neq 0 \land \text{grid}\!\left(x_0 + \frac{sx - 1}{2},\, y_0 + \frac{sy - 1}{2}\right)$}
+                \State \Return \textbf{false}
+            \EndIf
+            \If{$dy = 0 \land \text{grid}\!\left(x_0 + \frac{sx - 1}{2},\, y_0\right) \land \text{grid}\!\left(x_0 + \frac{sx - 1}{2},\, y_0 - 1\right)$}
+                \State \Return \textbf{false}
+            \EndIf
+            \State $x_0 \gets x_0 + sx$
+        \EndWhile
+    \Else
+        \While{$y_0 \neq y_1$}
+            \State $f \gets f + dx$
+            \If{$f \ge dy$}
+                \If{$\text{grid}\!\left(x_0 + \frac{sx - 1}{2},\, y_0 + \frac{sy - 1}{2}\right)$}
+                    \State \Return \textbf{false}
+                \EndIf
+                \State $x_0 \gets x_0 + sx$
+                \State $f \gets f - dy$
+            \EndIf
+            \If{$f \neq 0 \land \text{grid}\!\left(x_0 + \frac{sx - 1}{2},\, y_0 + \frac{sy - 1}{2}\right)$}
+                \State \Return \textbf{false}
+            \EndIf
+            \If{$dx = 0 \land \text{grid}\!\left(x_0,\, y_0 + \frac{sy - 1}{2}\right) \land \text{grid}\!\left(x_0 - 1,\, y_0 + \frac{sy - 1}{2}\right)$}
+                \State \Return \textbf{false}
+            \EndIf
+            \State $y_0 \gets y_0 + sy$
+        \EndWhile
+    \EndIf
+
+    \State \Return \textbf{true}
+\EndProcedure
+\end{algorithmic}
+\vspace{-0.3em}\noindent\hrulefill
+
+\subsection{Flow chart của line of sight}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  node distance=0.55cm and 1.3cm,
+  startend/.style = {
+    rectangle, rounded corners=6pt,
+    minimum width=3.8cm, minimum height=0.8cm,
+    text centered, draw=blue!60!black, fill=blue!8,
+    font=\footnotesize\sffamily, line width=0.8pt,
+    inner sep=5pt
+  },
+  process/.style = {
+    rectangle,
+    minimum width=4.0cm, minimum height=0.8cm,
+    text centered, draw=darkgray, fill=gray!8,
+    font=\footnotesize\sffamily, line width=0.8pt,
+    inner sep=5pt
+  },
+  decision/.style = {
+    diamond, aspect=2.6,
+    minimum width=4.4cm, minimum height=1.25cm,
+    text width=3.5cm, align=center,
+    draw=orange!85!black, fill=yellow!12,
+    font=\scriptsize\sffamily, line width=0.8pt,
+    inner sep=2pt
+  },
+  arrow/.style = {
+    -{Stealth[length=5pt, width=4pt]},
+    draw=black!80, line width=0.8pt
+  },
+  lbl/.style = {
+    font=\scriptsize\sffamily\bfseries,
+    fill=white, inner sep=1.5pt
+  }
+]
+
+  % Khởi tạo & vòng lặp chính
+  \node[startend] (start_los) {Bắt đầu: \texttt{has\_line\_of\_sight(grid, a, b)}};
+
+  \node[process, below=of start_los, align=left] (init_los) {%
+    \textbf{Khởi tạo:}\\
+    \texttt{x, y = a}\\
+    \texttt{nx = |b.x - a.x|, ny = |b.y - a.y|}\\
+    \texttt{sx = 1} nếu \texttt{b.x > a.x} ngược lại \texttt{-1}\\
+    \texttt{sy = 1} nếu \texttt{b.y > a.y} ngược lại \texttt{-1}\\
+    \texttt{ix = 0, iy = 0}%
+  };
+
+  \node[decision, below=0.75cm of init_los] (loop_cond) {\texttt{ix < nx} $\lor$ \texttt{iy < ny}?};
+  \node[startend, right=1.8cm of loop_cond, align=center] (ret_true) {Trả về \texttt{True}\\(Thông thoáng)};
+
+  % Tính decision & kiểm tra == 0
+  \node[process, below=0.75cm of loop_cond] (calc_dec) {\texttt{decision = (1 + 2*ix)*ny - (1 + 2*iy)*nx}};
+  \node[decision, below=0.7cm of calc_dec] (check_dec0) {\texttt{decision == 0}?\\(Đi đúng qua đỉnh ô)};
+
+  % Nhánh trái: decision == 0 -> kiểm tra góc vật cản
+ \node[decision, below left=0.95cm and 0.9cm of check_dec0] (check_corner) {%
+    \texttt{grid[y][x + sx] != 0}\\
+    $\lor$ \texttt{grid[y + sy][x] != 0}?%
+  };
+  \node[startend, left=1.4cm of check_corner, align=center] (ret_false_corner) {Trả về \texttt{False}\\(Bị chặn)};
+  \node[process, minimum width=2.4cm, below=0.75cm of check_corner, align=center] (step_diag) {%
+    \texttt{x += sx; y += sy}\\
+    \texttt{ix += 1; iy += 1}%
+  };
+
+  % Nhánh phải: decision != 0 -> kiểm tra < 0
+  \node[decision, below right=0.95cm and 0.9cm of check_dec0] (check_dec_neg) {\texttt{decision < 0}?};
+  \node[process, minimum width=2.4cm, below left=0.8cm and 0.35cm of check_dec_neg, align=center] (step_x) {%
+    \texttt{x += sx}\\
+    \texttt{ix += 1}%
+  };
+  \node[process, minimum width=2.4cm, below right=0.8cm and 0.35cm of check_dec_neg, align=center] (step_y) {%
+    \texttt{y += sy}\\
+    \texttt{iy += 1}%
+  };
+
+  % Kiểm tra ô đích của bước nhảy
+  \node[process, below=4.55cm of check_dec0] (join_step) {Cập nhật tọa độ bước nhảy xong};
+  \node[decision, below=0.7cm of join_step] (check_cell) {%
+    \texttt{grid[y][x] != 0}?\\(Ô hiện tại là vật cản)%
+  };
+  \node[startend, right=1.7cm of check_cell, align=center] (ret_false_cell) {Trả về \texttt{False}\\(Bị chặn)};
+
+  % Nối các mũi tên chính
+  \draw[arrow] (start_los) -- (init_los);
+  \draw[arrow] (init_los) -- (loop_cond);
+  \draw[arrow] (loop_cond) -- node[lbl, above] {Sai} (ret_true);
+  \draw[arrow] (loop_cond) -- node[lbl, right] {Đúng} (calc_dec);
+  \draw[arrow] (calc_dec) -- (check_dec0);
+
+  % Nhánh decision == 0
+  \draw[arrow] (check_dec0.west) -| node[lbl, above, pos=0.2, xshift=-0.25cm] {Đúng} (check_corner.north);
+  \draw[arrow] (check_corner) -- node[lbl, above] {Đúng} (ret_false_corner);
+  \draw[arrow] (check_corner) -- node[lbl, right] {Sai} (step_diag);
+
+  % Nhánh decision != 0
+  \draw[arrow] (check_dec0.east) -| node[lbl, above, pos=0.2, xshift=0.25cm] {Sai} (check_dec_neg.north);
+  \draw[arrow] (check_dec_neg.west) -| node[lbl, above, pos=0.2, xshift=-0.15cm] {Đúng} (step_x.north);
+  \draw[arrow] (check_dec_neg.east) -| node[lbl, above, pos=0.2, xshift=0.15cm] {Sai} (step_y.north);
+
+  % Quy tụ về kiểm tra ô đích
+  \draw[arrow] (step_diag.south) -- ++(0, -0.35cm) -| (join_step.north);
+  \draw[arrow] (step_x.south) -- ++(0, -0.35cm) -| (join_step.north);
+  \draw[arrow] (step_y.south) -- ++(0, -0.35cm) -| (join_step.north);
+
+  \draw[arrow] (join_step) -- (check_cell);
+  \draw[arrow] (check_cell) -- node[lbl, above] {Đúng} (ret_false_cell);
+
+  % Quay lại điều kiện vòng lặp
+  \draw[arrow] (check_cell.west) -- node[lbl, above, pos=0.35] {Sai} ++(-3.6cm, 0) |- ($(loop_cond.west) + (-3.6cm, 0)$) -- (loop_cond.west);
+
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Lưu đồ kiểm tra tầm nhìn thẳng \texttt{has\_line\_of\_sight(grid, a, b)}.}
+\label{fig:flow_los}
+\end{figure}
+
+\section{Phân tích thuật toán (Algorithm Analysis)}
+
+\subsection{Tính đúng và tính đầy đủ (Correctness \& Completeness)}
+
+Để chứng minh tính đúng đắn (\textit{correctness} --- chỉ trả về đường đi không bị vật cản) và tính đầy đủ (\textit{completeness} --- luôn tìm thấy đường đi nếu tồn tại) của Basic Theta*, bài báo \cite{daniel2010} xây dựng hệ thống các Bổ đề và Định lý sau:
+
+\begin{lemma}[Sự tồn tại của đường đi lưới tương đương]
+\label{lem:grid_path}
+Nếu tồn tại một đường đi không bị chặn (\textit{unblocked any-angle path}) giữa hai đỉnh thì cũng tồn tại một đường đi lưới không bị chặn (\textit{unblocked grid path}) giữa hai đỉnh đó.
+\end{lemma}
+
+\noindent\textbf{Ý tưởng chứng minh:} Mỗi đoạn thẳng $s_k s_{k+1}$ của đường đi mọi góc độ đi qua một dãy các ô trống liên tiếp $(b_0, \dots, b_m)$. Hai ô liên tiếp $b_j, b_{j+1}$ luôn chung nhau ít nhất một đỉnh góc $s'_{j+1}$. Nối các đỉnh góc này lại tạo thành một đường đi hợp lệ bám theo cạnh lưới.
+
+\begin{lemma}[Bất biến đường đi hợp lệ / Loop Invariant]
+\label{lem:loop_invariant}
+Tại mọi thời điểm trong quá trình thực thi Basic Theta*, việc lần theo con trỏ $\text{parent}$ từ bất kỳ đỉnh nào thuộc danh sách $\text{open}$ hoặc $\text{closed}$ về đỉnh xuất phát $s_{\text{start}}$ luôn khôi phục được một đường đi không bị chặn.
+\end{lemma}
+
+\noindent\textbf{Chứng minh quy nạp:}
+\begin{itemize}
+    \item \textbf{Cơ sở:} Ban đầu chỉ có $s_{\text{start}} \in \text{open}$ và $\text{parent}(s_{\text{start}}) = s_{\text{start}}$, bất biến hiển nhiên đúng.
+    \item \textbf{Bước quy nạp:} Một đỉnh $s'$ chỉ thay đổi $\text{parent}$ hoặc gia nhập $\text{open}$ khi mở rộng đỉnh $s \in \text{closed}$ trong \texttt{UpdateVertex}($s, s'$). Nếu cập nhật theo Path 1, $s'$ là hàng xóm nhìn thấy được của $s$ nên đoạn $(s, s')$ không bị chặn. Nếu cập nhật theo Path 2, thuật toán đã kiểm tra tường minh $\text{LineOfSight}(\text{parent}(s), s') = \text{True}$. Kết hợp giả thiết quy nạp cho $s$ và $\text{parent}(s)$, đường đi khôi phục về $s_{\text{start}}$ luôn không bị chặn.
+\end{itemize}
+
+\begin{theorem}[Tính dừng, tính đúng và tính đầy đủ của Basic Theta*]
+\label{thm:theta_star_correctness}
+Basic Theta* luôn kết thúc (\textit{terminates}) và việc truy vết $\text{parent}$ khôi phục được một đường đi không bị chặn từ $s_{\text{start}}$ đến $s_{\text{goal}}$ nếu đường đi đó tồn tại. Ngược lại, thuật toán kết thúc và báo \texttt{"no path found"}.
+\end{theorem}
+
+\noindent\textbf{Chứng minh dựa trên 3 tính chất:}
+\begin{enumerate}
+    \item \textbf{Tính dừng (Termination):} Mỗi vòng lặp \texttt{while} lấy ra một đỉnh từ $\text{open}$ và đưa vào $\text{closed}$ vĩnh viễn. Do số đỉnh $|V|$ hữu hạn, $\text{open}$ chắc chắn rỗng sau hữu hạn bước nếu chưa chạm $s_{\text{goal}}$.
+    \item \textbf{Tính đầy đủ (Completeness):} Giả sử tồn tại đường đi nhưng thuật toán dừng vì $\text{open}$ rỗng. Theo Bổ đề~\ref{lem:grid_path}, tồn tại một đường đi lưới hợp lệ $[s_0 = s_{\text{start}}, \dots, s_n = s_{\text{goal}}]$. Gọi $s_i$ là đỉnh đầu tiên trên đường đi lưới này không nằm trong $\text{closed}$ khi kết thúc ($s_i \neq s_{\text{start}}$ vì $s_{\text{start}}$ đã được mở rộng). Khi đó đỉnh liền trước $s_{i-1} \in \text{closed}$, nghĩa là lúc mở rộng $s_{i-1}$, thuật toán đã đưa hàng xóm $s_i$ vào $\text{open}$. Do $s_i \notin \text{closed}$, $s_i$ vẫn phải còn trong $\text{open}$, mâu thuẫn với giả thiết $\text{open}$ rỗng.
+    \item \textbf{Tính đúng (Correctness):} Khi thuật toán dừng do mở rộng $s_{\text{goal}}$, theo Bổ đề~\ref{lem:loop_invariant}, truy vết ngược $\text{parent}$ từ $s_{\text{goal}}$ về $s_{\text{start}}$ chắc chắn thu được đường đi không bị chặn.
+\end{enumerate}
+
+\noindent\textbf{(Mở rộng cho Basic Theta*) Định lý 3 trong bài báo \cite{daniel2010}:} Khẳng định biến thể Basic Theta* có mở rộng lại đỉnh (\textit{with vertex re-expansions}) vẫn đảm bảo kết thúc sau hữu hạn bước, vì số đường đi không chu trình trên đồ thị hữu hạn là hữu hạn nên giá trị $g(s)$ của mỗi đỉnh chỉ có thể giảm một số lần hữu hạn.
+
+\subsection{Tính không tối ưu (Non-optimality) \& Phản ví dụ}
+
+\begin{itemize}
+    \item \textbf{Khẳng định:} Basic Theta* không đảm bảo tìm được đường đi ngắn nhất tuyệt đối (\textit{true shortest path}) trong không gian liên tục.
+    \item \textbf{Nguyên nhân lý thuyết:} Trong Basic Theta*, $\text{parent}(v)$ bắt buộc phải là một hàng xóm kề của $v$ hoặc là $\text{parent}$ của một hàng xóm kề của $v$. Trong hình học, đường đi ngắn nhất thực sự có thể nối thẳng hai góc vật cản ở xa nhau mà không đi qua bất kỳ hàng xóm nào có cùng nút cha. Ngoài ra, giá trị $f(s)$ trong Theta* không đơn điệu tăng như $A^*$ (do bước rút ngắn Path 2 làm giảm $g$ mạnh hơn mức tăng $h$).
+    \item \textbf{Phản ví dụ minh họa:}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{counter_example.png}
+    \caption{Phản ví dụ minh họa tính không tối ưu của Basic Theta* \cite{daniel2010}.}
+    \label{fig:counterexample}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Giải thích phản ví dụ:} Đỉnh xuất phát $E1$ có tầm nhìn thẳng tới đích $B9$ (đường ngắn nhất là $[E1, B9]$). Tuy nhiên, tất cả các hàng xóm kề của $B9$ đều bị vật cản che khuất tầm nhìn từ $E1$, nên không hàng xóm nào của $B9$ nhận $E1$ làm cha. Do đó, khi mở rộng các hàng xóm này, $B9$ không thể kế thừa nút cha $E1$ qua Path 2 và buộc phải đi vòng qua góc vật cản.
+\end{itemize}
+
+\subsection{Độ phức tạp thời gian và bộ nhớ (Worst-case Complexity)}
+
+\begin{itemize}
+    \item \textbf{Cấu trúc dữ liệu:}
+    \begin{itemize}
+        \item $\text{open}$: Min-Heap (Binary Heap) lưu khóa $f(s)$.
+        \item $\text{closed}$: Mảng boolean 2D / Hash set truy xuất $O(1)$.
+    \end{itemize}
+    \item \textbf{Độ phức tạp thời gian:}
+    \begin{itemize}
+        \item Số lần mở rộng đỉnh tối đa: $O(|V|)$.
+        \item Mỗi lần mở rộng đỉnh xét tối đa $8$ hàng xóm ($\text{nghbrs\_vis}$).
+        \item Chi phí thao tác Heap: $O(\log |V|)$.
+        \item Chi phí mỗi lần gọi $\text{LineOfSight}(\text{parent}(s), s')$: Tuyến tính theo số ô lưới trên đường thẳng, trong trường hợp xấu nhất là $O(\sqrt{|V|})$ (tức $O(N)$ với lưới $N \times N$).
+        \item \textbf{Tổng độ phức tạp thời gian:} $O(|V| \log |V| + |V| \cdot \sqrt{|V|}) = O(|V|^{3/2})$ trong trường hợp xấu nhất.
+        \item \textit{(Mở rộng so sánh lý thuyết):} \textbf{AP Theta*} giảm chi phí kiểm tra tầm nhìn mỗi lần mở rộng xuống $O(1)$ bằng cách truyền khoảng góc $[\text{lb}(s), \text{ub}(s)]$, đưa độ phức tạp lý thuyết về ngang $A^*$ ($O(|V| \log |V|)$), nhưng thực tế chậm hơn do chi phí tính toán góc bằng số thực và cho đường đi hơi dài hơn do ước lượng góc bảo thủ \cite{daniel2010}.
+    \end{itemize}
+    \item \textbf{Độ phức tạp bộ nhớ:} $O(|V|)$ để lưu mảng $g$, $\text{parent}$, $\text{closed}$ và hàng đợi $\text{open}$.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{daniel2010}
+Daniel, K., Nash, A., Koenig, S., \& Felner, A. (2010).
+\textit{Theta*: Any-Angle Path Planning on Grids}.
+Journal of Artificial Intelligence Research (JAIR), 39, 533--579. (\texttt{arXiv:1401.3843})
+
+\end{thebibliography}
+
+\end{document}
