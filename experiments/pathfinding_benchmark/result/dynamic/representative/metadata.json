@@ -1,0 +1,30 @@
+{
+  "case_id": "TC13",
+  "profile": "representative",
+  "command": [
+    "--case-id",
+    "TC13",
+    "--output-dir",
+    "experiments/pathfinding_benchmark/.aco-1d36106"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "aco": {
+    "ants": 4,
+    "rounds": 8,
+    "alpha": 1,
+    "beta": 2,
+    "rho": 0.2,
+    "q": 10.0
+  },
+  "workers": 1,
+  "python": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+  "system": "Windows-11-10.0.26200-SP0",
+  "clock": "perf_counter_ns",
+  "episodes": 696,
+  "baseline": "origin/feat/aco 1d36106",
+  "astar_open": "BinaryMinHeap"
+}
