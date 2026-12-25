@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" font-family="Helvetica Neue, Arial, sans-serif">
+<rect width="920" height="420" fill="#ffffff"/>
+<text x="250" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">(a) Độ chặt Heuristic (random-32-32-20, 409 ca)</text>
+<text x="702" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">(b) Vai trò riêng biệt của Tính Consistent</text>
+<rect x="68" y="56" width="365" height="276" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="515" y="56" width="375" height="276" fill="#f8fafc" stroke="#cbd5e1"/>
+<line x1="68" y1="332.0" x2="433" y2="332.0" stroke="#e2e8f0"/>
+<text x="60" y="336.0" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+<line x1="68" y1="263.0" x2="433" y2="263.0" stroke="#e2e8f0"/>
+<text x="60" y="267.0" text-anchor="end" font-size="10.5" fill="#475569">240</text>
+<line x1="68" y1="194.0" x2="433" y2="194.0" stroke="#e2e8f0"/>
+<text x="60" y="198.0" text-anchor="end" font-size="10.5" fill="#475569">479</text>
+<line x1="68" y1="125.0" x2="433" y2="125.0" stroke="#e2e8f0"/>
+<text x="60" y="129.0" text-anchor="end" font-size="10.5" fill="#475569">719</text>
+<line x1="68" y1="56.0" x2="433" y2="56.0" stroke="#e2e8f0"/>
+<text x="60" y="60.0" text-anchor="end" font-size="10.5" fill="#475569">959</text>
+<rect x="82.5" y="218.0" width="20" height="114.0" fill="#2563eb" rx="2"/>
+<rect x="106.5" y="92.0" width="20" height="240.0" fill="#93c5fd" rx="2"/>
+<text x="92.5" y="213.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">396.1</text>
+<text x="116.5" y="87.0" text-anchor="middle" font-size="9.5" fill="#334155">834</text>
+<text x="104.5" y="350" text-anchor="middle" font-size="10.5" font-weight="500" fill="#1e293b">Dijkstra</text>
+<text x="104.5" y="364" text-anchor="middle" font-size="9.5" fill="#1e293b">0% Gap</text>
+<rect x="155.5" y="301.0" width="20" height="31.0" fill="#2563eb" rx="2"/>
+<rect x="179.5" y="243.1" width="20" height="88.9" fill="#93c5fd" rx="2"/>
+<text x="165.5" y="296.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">107.6</text>
+<text x="189.5" y="238.1" text-anchor="middle" font-size="9.5" fill="#334155">309</text>
+<text x="177.5" y="350" text-anchor="middle" font-size="10.5" font-weight="500" fill="#1e293b">Chebyshev</text>
+<text x="177.5" y="364" text-anchor="middle" font-size="9.5" fill="#1e293b">0% Gap</text>
+<rect x="228.5" y="308.8" width="20" height="23.2" fill="#2563eb" rx="2"/>
+<rect x="252.5" y="267.9" width="20" height="64.1" fill="#93c5fd" rx="2"/>
+<text x="238.5" y="303.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">80.7</text>
+<text x="262.5" y="262.9" text-anchor="middle" font-size="9.5" fill="#334155">223</text>
+<text x="250.5" y="350" text-anchor="middle" font-size="10.5" font-weight="500" fill="#1e293b">Euclidean</text>
+<text x="250.5" y="364" text-anchor="middle" font-size="9.5" fill="#1e293b">0% Gap</text>
+<rect x="301.5" y="315.1" width="20" height="16.9" fill="#15803d" rx="2"/>
+<rect x="325.5" y="280.6" width="20" height="51.4" fill="#86efac" rx="2"/>
+<text x="311.5" y="310.1" text-anchor="middle" font-size="9.5" font-weight="600" fill="#15803d">58.6</text>
+<text x="335.5" y="275.6" text-anchor="middle" font-size="9.5" fill="#334155">178</text>
+<text x="323.5" y="350" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">Octile*</text>
+<text x="323.5" y="364" text-anchor="middle" font-size="9.5" fill="#15803d">0% Gap</text>
+<rect x="374.5" y="322.8" width="20" height="9.2" fill="#dc2626" rx="2"/>
+<rect x="398.5" y="301.6" width="20" height="30.4" fill="#fca5a5" rx="2"/>
+<text x="384.5" y="317.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#dc2626">32.1</text>
+<text x="408.5" y="296.6" text-anchor="middle" font-size="9.5" fill="#334155">106</text>
+<text x="396.5" y="350" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">Manhattan</text>
+<text x="396.5" y="364" text-anchor="middle" font-size="9.5" fill="#dc2626">+1.50%</text>
+<text x="20" y="194.0" text-anchor="middle" font-size="11.5" fill="#334155" transform="rotate(-90 20 194.0)">Số lượng trung bình / kịch bản</text>
+<rect x="236" y="64" width="188" height="82" rx="4" fill="#ffffff" fill-opacity="0.95" stroke="#cbd5e1"/>
+<rect x="245" y="74" width="11" height="11" fill="#2563eb"/><text x="262" y="83" font-size="10.5" fill="#1e293b">Đỉnh mở rộng (Tối ưu)</text>
+<rect x="245" y="92" width="11" height="11" fill="#93c5fd"/><text x="262" y="101" font-size="10.5" fill="#1e293b">Thao tác Heap (push+pop)</text>
+<rect x="245" y="110" width="11" height="11" fill="#15803d"/><text x="262" y="119" font-size="10.5" fill="#15803d">Octile (Chặt nhất, 0% sai)</text>
+<rect x="245" y="128" width="11" height="11" fill="#dc2626"/><text x="262" y="137" font-size="10.5" fill="#dc2626">Manhattan (Sai tối ưu!)</text>
+<line x1="515" y1="332.0" x2="890" y2="332.0" stroke="#e2e8f0"/>
+<text x="507" y="336.0" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+<line x1="515" y1="263.0" x2="890" y2="263.0" stroke="#e2e8f0"/>
+<text x="507" y="267.0" text-anchor="end" font-size="10.5" fill="#475569">64</text>
+<line x1="515" y1="194.0" x2="890" y2="194.0" stroke="#e2e8f0"/>
+<text x="507" y="198.0" text-anchor="end" font-size="10.5" fill="#475569">129</text>
+<line x1="515" y1="125.0" x2="890" y2="125.0" stroke="#e2e8f0"/>
+<text x="507" y="129.0" text-anchor="end" font-size="10.5" fill="#475569">193</text>
+<line x1="515" y1="56.0" x2="890" y2="56.0" stroke="#e2e8f0"/>
+<text x="507" y="60.0" text-anchor="end" font-size="10.5" fill="#475569">258</text>
+<rect x="550.5" y="171.2" width="54" height="160.8" fill="#dc2626" rx="3"/>
+<text x="577.5" y="153.2" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">150.2 đỉnh</text>
+<text x="577.5" y="166.2" text-anchor="middle" font-size="10" font-weight="600" fill="#dc2626">(Sai 82.6% ca!)</text>
+<text x="577.5" y="349" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">h_incons</text>
+<text x="577.5" y="363" text-anchor="middle" font-size="9.5" fill="#475569">CLOSED đóng vĩnh viễn</text>
+<rect x="675.5" y="109.4" width="54" height="222.6" fill="#d97706" rx="3"/>
+<rect x="675.5" y="238.9" width="54" height="93.1" fill="#92400e" fill-opacity="0.45" rx="2"/>
+<text x="702.5" y="289.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">Mở lại: 86.9</text>
+<text x="702.5" y="91.4" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">207.9 đỉnh</text>
+<text x="702.5" y="104.4" text-anchor="middle" font-size="10" font-weight="600" fill="#d97706">(0.0% sai tối ưu)</text>
+<text x="702.5" y="349" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">h_incons</text>
+<text x="702.5" y="363" text-anchor="middle" font-size="9.5" fill="#475569">Cho phép mở lại CLOSED</text>
+<rect x="800.5" y="269.2" width="54" height="62.8" fill="#15803d" rx="3"/>
+<text x="827.5" y="251.2" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">58.6 đỉnh</text>
+<text x="827.5" y="264.2" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">(0.0% sai tối ưu)</text>
+<text x="827.5" y="349" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">Octile (Chuẩn A*)</text>
+<text x="827.5" y="363" text-anchor="middle" font-size="9.5" fill="#475569">CLOSED đóng vĩnh viễn</text>
+<text x="468" y="194.0" text-anchor="middle" font-size="11.5" fill="#334155" transform="rotate(-90 468 194.0)">Tổng lượt mở rộng TB / kịch bản</text>
+<text x="460" y="405" text-anchor="middle" font-size="10.5" fill="#64748b">Đo trực tiếp trên src/astar (1-based BinaryMinHeap + Octile) trên 409 kịch bản random-32-32-20-random-1</text>
+</svg>

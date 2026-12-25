@@ -1,0 +1,3505 @@
+{
+  "aco_settings": {
+    "seed": 7,
+    "ants": 12,
+    "rounds": 15,
+    "alpha": 1,
+    "beta": 24,
+    "rho": 0.2,
+    "q": 10.0,
+    "workers": 10
+  },
+  "metric": "Mean of per-trial percent excess over A*; equal number of seeds per case",
+  "tuning_cases": [
+    {
+      "family": "random",
+      "file": "random-32-32-20-random-2.scen",
+      "index": 37,
+      "start": [
+        12,
+        15
+      ],
+      "goal": [
+        5,
+        4
+      ],
+      "optimum": 15.071067811865476
+    },
+    {
+      "family": "random",
+      "file": "random-32-32-20-random-2.scen",
+      "index": 135,
+      "start": [
+        6,
+        29
+      ],
+      "goal": [
+        5,
+        0
+      ],
+      "optimum": 32.0
+    },
+    {
+      "family": "maze",
+      "file": "maze-32-32-2-random-2.scen",
+      "index": 234,
+      "start": [
+        17,
+        4
+      ],
+      "goal": [
+        22,
+        2
+      ],
+      "optimum": 25.0
+    },
+    {
+      "family": "maze",
+      "file": "maze-32-32-2-random-2.scen",
+      "index": 136,
+      "start": [
+        29,
+        28
+      ],
+      "goal": [
+        26,
+        9
+      ],
+      "optimum": 64.72792206135786
+    }
+  ],
+  "holdout_cases": [
+    {
+      "family": "random",
+      "file": "random-32-32-20-random-3.scen",
+      "index": 58,
+      "start": [
+        24,
+        19
+      ],
+      "goal": [
+        20,
+        31
+      ],
+      "optimum": 15.071067811865476
+    },
+    {
+      "family": "random",
+      "file": "random-32-32-20-random-3.scen",
+      "index": 67,
+      "start": [
+        11,
+        31
+      ],
+      "goal": [
+        9,
+        4
+      ],
+      "optimum": 32.071067811865476
+    },
+    {
+      "family": "maze",
+      "file": "maze-32-32-2-random-3.scen",
+      "index": 252,
+      "start": [
+        16,
+        30
+      ],
+      "goal": [
+        29,
+        15
+      ],
+      "optimum": 25.071067811865476
+    },
+    {
+      "family": "maze",
+      "file": "maze-32-32-2-random-3.scen",
+      "index": 151,
+      "start": [
+        21,
+        8
+      ],
+      "goal": [
+        13,
+        31
+      ],
+      "optimum": 64.89949493661166
+    }
+  ],
+  "tuning": [
+    {
+      "alpha": 2,
+      "beta": 16,
+      "family_gap_percent": {
+        "random": 6.2717,
+        "maze": 44.6662
+      },
+      "mean_gap_percent": 25.469,
+      "median_ms": 128.878,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 45.1843,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 39.9976,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 40.9218,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 37.071067811865476,
+          "ms": 136.9727,
+          "optimum": 32.0,
+          "gap_percent": 15.847086912079611
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 35.89949493661167,
+          "ms": 132.6946,
+          "optimum": 32.0,
+          "gap_percent": 12.185921676911459
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 35.071067811865476,
+          "ms": 125.0618,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 38.55634918610404,
+          "ms": 122.4745,
+          "optimum": 25.0,
+          "gap_percent": 54.22539674441617
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 39.48528137423857,
+          "ms": 134.3041,
+          "optimum": 25.0,
+          "gap_percent": 57.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 41.48528137423857,
+          "ms": 118.9392,
+          "optimum": 25.0,
+          "gap_percent": 65.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 84.87005768508881,
+          "ms": 438.7349,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.118155785439107
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 82.62741699796952,
+          "ms": 447.7869,
+          "optimum": 64.72792206135786,
+          "gap_percent": 27.653436672421062
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 84.87005768508881,
+          "ms": 460.8341,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.118155785439107
+        }
+      ]
+    },
+    {
+      "alpha": 2,
+      "beta": 24,
+      "family_gap_percent": {
+        "random": 3.5041,
+        "maze": 48.3778
+      },
+      "mean_gap_percent": 25.941,
+      "median_ms": 111.18,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 41.8447,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 43.7312,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 41.1855,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 34.242640687119284,
+          "ms": 112.4011,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 34.242640687119284,
+          "ms": 103.4659,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 34.242640687119284,
+          "ms": 101.3754,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 40.89949493661167,
+          "ms": 117.64,
+          "optimum": 25.0,
+          "gap_percent": 63.597979746446676
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 41.48528137423857,
+          "ms": 125.247,
+          "optimum": 25.0,
+          "gap_percent": 65.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 40.89949493661167,
+          "ms": 109.9596,
+          "optimum": 25.0,
+          "gap_percent": 63.597979746446676
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 85.21320343559643,
+          "ms": 369.3743,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.648291373883207
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 86.04163056034261,
+          "ms": 359.2492,
+          "optimum": 64.72792206135786,
+          "gap_percent": 32.92815190140159
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 85.79898987322333,
+          "ms": 357.0897,
+          "optimum": 64.72792206135786,
+          "gap_percent": 32.553289431864464
+        }
+      ]
+    },
+    {
+      "alpha": 1,
+      "beta": 32,
+      "family_gap_percent": {
+        "random": 3.9356,
+        "maze": 48.1168
+      },
+      "mean_gap_percent": 26.0262,
+      "median_ms": 123.216,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 43.3798,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 41.0396,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 43.6202,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 34.242640687119284,
+          "ms": 96.2921,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 35.071067811865476,
+          "ms": 100.2687,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 34.242640687119284,
+          "ms": 118.3126,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 40.65685424949238,
+          "ms": 128.12,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.65685424949238,
+          "ms": 136.4277,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 41.48528137423857,
+          "ms": 135.4713,
+          "optimum": 25.0,
+          "gap_percent": 65.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 87.79898987322333,
+          "ms": 487.7105,
+          "optimum": 64.72792206135786,
+          "gap_percent": 35.643146075345356
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 86.2842712474619,
+          "ms": 521.5881,
+          "optimum": 64.72792206135786,
+          "gap_percent": 33.30301437093874
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 83.21320343559643,
+          "ms": 442.1306,
+          "optimum": 64.72792206135786,
+          "gap_percent": 28.558434730402315
+        }
+      ]
+    },
+    {
+      "alpha": 2,
+      "beta": 32,
+      "family_gap_percent": {
+        "random": 3.5041,
+        "maze": 48.8463
+      },
+      "mean_gap_percent": 26.1752,
+      "median_ms": 102.273,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 44.5323,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 39.7976,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 39.6463,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 34.242640687119284,
+          "ms": 89.0839,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 34.242640687119284,
+          "ms": 88.5202,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 34.242640687119284,
+          "ms": 100.7754,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 42.071067811865476,
+          "ms": 140.0021,
+          "optimum": 25.0,
+          "gap_percent": 68.2842712474619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.071067811865476,
+          "ms": 103.7707,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 42.071067811865476,
+          "ms": 111.1187,
+          "optimum": 25.0,
+          "gap_percent": 68.2842712474619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 84.62741699796952,
+          "ms": 336.8879,
+          "optimum": 64.72792206135786,
+          "gap_percent": 30.743293315901955
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 84.97056274847714,
+          "ms": 366.1915,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.273428904346055
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 86.87005768508881,
+          "ms": 406.0085,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.20801242892
+        }
+      ]
+    },
+    {
+      "alpha": 0.5,
+      "beta": 32,
+      "family_gap_percent": {
+        "random": 5.6615,
+        "maze": 46.9967
+      },
+      "mean_gap_percent": 26.3291,
+      "median_ms": 121.744,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 38.576,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 40.1492,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 41.5429,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 35.071067811865476,
+          "ms": 108.6279,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 35.89949493661167,
+          "ms": 103.8019,
+          "optimum": 32.0,
+          "gap_percent": 12.185921676911459
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 35.89949493661167,
+          "ms": 108.6224,
+          "optimum": 32.0,
+          "gap_percent": 12.185921676911459
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 40.071067811865476,
+          "ms": 134.8605,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.071067811865476,
+          "ms": 152.877,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 40.65685424949238,
+          "ms": 147.8759,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 87.21320343559643,
+          "ms": 437.3977,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.738148017364104
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 84.04163056034261,
+          "ms": 498.4686,
+          "optimum": 64.72792206135786,
+          "gap_percent": 29.8382952579207
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 86.87005768508881,
+          "ms": 423.9856,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.20801242892
+        }
+      ]
+    },
+    {
+      "alpha": 1,
+      "beta": 48,
+      "family_gap_percent": {
+        "random": 3.5041,
+        "maze": 49.5133
+      },
+      "mean_gap_percent": 26.5087,
+      "median_ms": 109.849,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 46.011,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 40.3767,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 42.3717,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 34.242640687119284,
+          "ms": 89.455,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 34.242640687119284,
+          "ms": 103.1927,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 34.242640687119284,
+          "ms": 101.4697,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 41.48528137423857,
+          "ms": 125.7636,
+          "optimum": 25.0,
+          "gap_percent": 65.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 42.071067811865476,
+          "ms": 116.5051,
+          "optimum": 25.0,
+          "gap_percent": 68.2842712474619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 42.071067811865476,
+          "ms": 120.9452,
+          "optimum": 25.0,
+          "gap_percent": 68.2842712474619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 82.97056274847714,
+          "ms": 585.5883,
+          "optimum": 64.72792206135786,
+          "gap_percent": 28.183572260865162
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 85.21320343559643,
+          "ms": 454.5776,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.648291373883207
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 87.21320343559643,
+          "ms": 375.3561,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.738148017364104
+        }
+      ]
+    },
+    {
+      "alpha": 0,
+      "beta": 48,
+      "family_gap_percent": {
+        "random": 5.23,
+        "maze": 48.1792
+      },
+      "mean_gap_percent": 26.7046,
+      "median_ms": 116.394,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 38.1234,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 43.3906,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 40.7572,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 35.071067811865476,
+          "ms": 94.944,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 35.89949493661167,
+          "ms": 101.1943,
+          "optimum": 32.0,
+          "gap_percent": 12.185921676911459
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 35.071067811865476,
+          "ms": 88.497,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 41.48528137423857,
+          "ms": 131.5939,
+          "optimum": 25.0,
+          "gap_percent": 65.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.65685424949238,
+          "ms": 157.5438,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 40.65685424949238,
+          "ms": 133.5184,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 87.21320343559643,
+          "ms": 488.6128,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.738148017364104
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 83.21320343559643,
+          "ms": 424.19,
+          "optimum": 64.72792206135786,
+          "gap_percent": 28.558434730402315
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 87.11269837220809,
+          "ms": 452.6269,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.58287489845715
+        }
+      ]
+    },
+    {
+      "alpha": 1,
+      "beta": 24,
+      "family_gap_percent": {
+        "random": 7.6925,
+        "maze": 45.7896
+      },
+      "mean_gap_percent": 26.741,
+      "median_ms": 131.82,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 41.5927,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 39.4499,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 47.0957,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 37.31370849898476,
+          "ms": 130.594,
+          "optimum": 32.0,
+          "gap_percent": 16.605339059327374
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 37.31370849898476,
+          "ms": 112.0344,
+          "optimum": 32.0,
+          "gap_percent": 16.605339059327374
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 36.14213562373095,
+          "ms": 124.4376,
+          "optimum": 32.0,
+          "gap_percent": 12.944173824159222
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 40.89949493661167,
+          "ms": 134.6205,
+          "optimum": 25.0,
+          "gap_percent": 63.597979746446676
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.071067811865476,
+          "ms": 150.4243,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 39.242640687119284,
+          "ms": 133.0458,
+          "optimum": 25.0,
+          "gap_percent": 56.970562748477136
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 85.45584412271572,
+          "ms": 589.117,
+          "optimum": 64.72792206135786,
+          "gap_percent": 32.02315384342036
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 86.87005768508881,
+          "ms": 430.3079,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.20801242892
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 82.62741699796952,
+          "ms": 416.1756,
+          "optimum": 64.72792206135786,
+          "gap_percent": 27.653436672421062
+        }
+      ]
+    },
+    {
+      "alpha": 0.5,
+      "beta": 24,
+      "family_gap_percent": {
+        "random": 7.9976,
+        "maze": 45.9649
+      },
+      "mean_gap_percent": 26.9812,
+      "median_ms": 127.83,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 41.1045,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 41.602,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 40.6203,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 37.89949493661167,
+          "ms": 117.4755,
+          "optimum": 32.0,
+          "gap_percent": 18.43592167691146
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 36.14213562373095,
+          "ms": 107.5072,
+          "optimum": 32.0,
+          "gap_percent": 12.944173824159222
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 37.31370849898476,
+          "ms": 114.0725,
+          "optimum": 32.0,
+          "gap_percent": 16.605339059327374
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 40.071067811865476,
+          "ms": 138.1848,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 38.41421356237309,
+          "ms": 156.6076,
+          "optimum": 25.0,
+          "gap_percent": 53.656854249492355
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 40.071067811865476,
+          "ms": 142.7624,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 86.5269119345812,
+          "ms": 438.6559,
+          "optimum": 64.72792206135786,
+          "gap_percent": 33.67787684047592
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 88.5269119345812,
+          "ms": 423.8457,
+          "optimum": 64.72792206135786,
+          "gap_percent": 36.76773348395681
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 84.87005768508881,
+          "ms": 382.3596,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.118155785439107
+        }
+      ]
+    },
+    {
+      "alpha": 0.5,
+      "beta": 48,
+      "family_gap_percent": {
+        "random": 4.6722,
+        "maze": 49.5745
+      },
+      "mean_gap_percent": 27.1234,
+      "median_ms": 133.116,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 37.1808,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 40.6648,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 39.3354,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 34.82842712474619,
+          "ms": 143.9497,
+          "optimum": 32.0,
+          "gap_percent": 8.838834764831848
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 35.071067811865476,
+          "ms": 107.062,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 35.071067811865476,
+          "ms": 102.1438,
+          "optimum": 32.0,
+          "gap_percent": 9.597086912079611
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 41.48528137423857,
+          "ms": 132.7822,
+          "optimum": 25.0,
+          "gap_percent": 65.94112549695427
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.65685424949238,
+          "ms": 133.4503,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 42.071067811865476,
+          "ms": 248.3983,
+          "optimum": 25.0,
+          "gap_percent": 68.2842712474619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 85.21320343559643,
+          "ms": 463.7389,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.648291373883207
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 85.79898987322333,
+          "ms": 400.5285,
+          "optimum": 64.72792206135786,
+          "gap_percent": 32.553289431864464
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 88.2842712474619,
+          "ms": 386.1444,
+          "optimum": 64.72792206135786,
+          "gap_percent": 36.39287101441964
+        }
+      ]
+    },
+    {
+      "alpha": 1,
+      "beta": 16,
+      "family_gap_percent": {
+        "random": 10.0286,
+        "maze": 44.3989
+      },
+      "mean_gap_percent": 27.2138,
+      "median_ms": 153.381,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 42.196,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 42.4924,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 41.8993,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 39.55634918610404,
+          "ms": 181.0697,
+          "optimum": 32.0,
+          "gap_percent": 23.613591206575137
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 38.97056274847714,
+          "ms": 126.4164,
+          "optimum": 32.0,
+          "gap_percent": 21.78300858899107
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 36.72792206135786,
+          "ms": 155.9813,
+          "optimum": 32.0,
+          "gap_percent": 14.774756441743309
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 38.55634918610404,
+          "ms": 149.3339,
+          "optimum": 25.0,
+          "gap_percent": 54.22539674441617
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 37.72792206135786,
+          "ms": 150.7807,
+          "optimum": 25.0,
+          "gap_percent": 50.91168824543144
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 40.65685424949238,
+          "ms": 165.8506,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 88.2842712474619,
+          "ms": 983.0582,
+          "optimum": 64.72792206135786,
+          "gap_percent": 36.39287101441964
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 83.45584412271572,
+          "ms": 485.9083,
+          "optimum": 64.72792206135786,
+          "gap_percent": 28.933297199939467
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 86.2842712474619,
+          "ms": 601.5567,
+          "optimum": 64.72792206135786,
+          "gap_percent": 33.30301437093874
+        }
+      ]
+    },
+    {
+      "alpha": 0,
+      "beta": 32,
+      "family_gap_percent": {
+        "random": 7.8189,
+        "maze": 47.0953
+      },
+      "mean_gap_percent": 27.4571,
+      "median_ms": 124.335,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 40.2465,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 42.7198,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 40.0988,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 36.72792206135786,
+          "ms": 102.4869,
+          "optimum": 32.0,
+          "gap_percent": 14.774756441743309
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 36.72792206135786,
+          "ms": 108.1082,
+          "optimum": 32.0,
+          "gap_percent": 14.774756441743309
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 37.55634918610404,
+          "ms": 110.2925,
+          "optimum": 32.0,
+          "gap_percent": 17.363591206575137
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 42.071067811865476,
+          "ms": 138.3778,
+          "optimum": 25.0,
+          "gap_percent": 68.2842712474619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.65685424949238,
+          "ms": 173.3124,
+          "optimum": 25.0,
+          "gap_percent": 62.62741699796954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 37.48528137423857,
+          "ms": 141.1952,
+          "optimum": 25.0,
+          "gap_percent": 49.941125496954264
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 86.62741699796952,
+          "ms": 400.1255,
+          "optimum": 64.72792206135786,
+          "gap_percent": 33.833149959382844
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 86.2842712474619,
+          "ms": 486.0358,
+          "optimum": 64.72792206135786,
+          "gap_percent": 33.30301437093874
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 87.11269837220809,
+          "ms": 654.5783,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.58287489845715
+        }
+      ]
+    },
+    {
+      "alpha": 0,
+      "beta": 24,
+      "family_gap_percent": {
+        "random": 10.1549,
+        "maze": 44.9759
+      },
+      "mean_gap_percent": 27.5654,
+      "median_ms": 140.545,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 42.4357,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 46.5779,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 41.8992,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 38.97056274847714,
+          "ms": 119.1765,
+          "optimum": 32.0,
+          "gap_percent": 21.78300858899107
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 38.97056274847714,
+          "ms": 116.6237,
+          "optimum": 32.0,
+          "gap_percent": 21.78300858899107
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 37.55634918610404,
+          "ms": 128.2623,
+          "optimum": 32.0,
+          "gap_percent": 17.363591206575137
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 38.31370849898476,
+          "ms": 152.8281,
+          "optimum": 25.0,
+          "gap_percent": 53.254833995939045
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.55634918610404,
+          "ms": 168.4919,
+          "optimum": 25.0,
+          "gap_percent": 62.22539674441619
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 37.48528137423857,
+          "ms": 175.2556,
+          "optimum": 25.0,
+          "gap_percent": 49.941125496954264
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 88.5269119345812,
+          "ms": 437.4305,
+          "optimum": 64.72792206135786,
+          "gap_percent": 36.76773348395681
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 85.21320343559643,
+          "ms": 454.3098,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.648291373883207
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 88.04163056034261,
+          "ms": 410.7243,
+          "optimum": 64.72792206135786,
+          "gap_percent": 36.018008544882484
+        }
+      ]
+    },
+    {
+      "alpha": 2,
+      "beta": 48,
+      "family_gap_percent": {
+        "random": 3.5041,
+        "maze": 52.0493
+      },
+      "mean_gap_percent": 27.7767,
+      "median_ms": 89.663,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 39.9284,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 40.6598,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 38.5864,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 34.242640687119284,
+          "ms": 82.2985,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 34.242640687119284,
+          "ms": 87.728,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 34.242640687119284,
+          "ms": 85.1774,
+          "optimum": 32.0,
+          "gap_percent": 7.008252147247762
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 42.31370849898476,
+          "ms": 125.0999,
+          "optimum": 25.0,
+          "gap_percent": 69.25483399593904
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 42.89949493661167,
+          "ms": 91.5976,
+          "optimum": 25.0,
+          "gap_percent": 71.59797974644665
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 42.89949493661167,
+          "ms": 99.2006,
+          "optimum": 25.0,
+          "gap_percent": 71.59797974644665
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 87.21320343559643,
+          "ms": 335.2567,
+          "optimum": 64.72792206135786,
+          "gap_percent": 34.738148017364104
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 85.21320343559643,
+          "ms": 513.8597,
+          "optimum": 64.72792206135786,
+          "gap_percent": 31.648291373883207
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 86.38477631085024,
+          "ms": 298.7709,
+          "optimum": 64.72792206135786,
+          "gap_percent": 33.458287489845716
+        }
+      ]
+    },
+    {
+      "alpha": 0,
+      "beta": 16,
+      "family_gap_percent": {
+        "random": 12.9748,
+        "maze": 46.5042
+      },
+      "mean_gap_percent": 29.7395,
+      "median_ms": 149.738,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 47.7642,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 46.3706,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 49.8857,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 42.72792206135786,
+          "ms": 144.1222,
+          "optimum": 32.0,
+          "gap_percent": 33.52475644174331
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 40.62741699796952,
+          "ms": 155.6593,
+          "optimum": 32.0,
+          "gap_percent": 26.960678118654748
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 37.55634918610404,
+          "ms": 137.6801,
+          "optimum": 32.0,
+          "gap_percent": 17.363591206575137
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 38.55634918610404,
+          "ms": 163.044,
+          "optimum": 25.0,
+          "gap_percent": 54.22539674441617
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 38.31370849898476,
+          "ms": 153.2074,
+          "optimum": 25.0,
+          "gap_percent": 53.254833995939045
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 37.72792206135786,
+          "ms": 146.2677,
+          "optimum": 25.0,
+          "gap_percent": 50.91168824543144
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 93.698484809835,
+          "ms": 529.1377,
+          "optimum": 64.72792206135786,
+          "gap_percent": 44.75744288688106
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 90.87005768508881,
+          "ms": 872.5805,
+          "optimum": 64.72792206135786,
+          "gap_percent": 40.387725715881786
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 87.698484809835,
+          "ms": 433.857,
+          "optimum": 64.72792206135786,
+          "gap_percent": 35.48787295643838
+        }
+      ]
+    },
+    {
+      "alpha": 0.5,
+      "beta": 16,
+      "family_gap_percent": {
+        "random": 11.6804,
+        "maze": 48.9986
+      },
+      "mean_gap_percent": 30.3395,
+      "median_ms": 149.022,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 0,
+          "length": 15.071067811865476,
+          "ms": 45.5627,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 1,
+          "length": 15.071067811865476,
+          "ms": 47.9245,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 37,
+          "seed": 2,
+          "length": 15.071067811865476,
+          "ms": 45.4383,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 0,
+          "length": 40.14213562373095,
+          "ms": 151.2719,
+          "optimum": 32.0,
+          "gap_percent": 25.444173824159222
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 1,
+          "length": 39.31370849898476,
+          "ms": 141.8177,
+          "optimum": 32.0,
+          "gap_percent": 22.855339059327374
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-2.scen",
+          "record_index": 135,
+          "seed": 2,
+          "length": 38.97056274847714,
+          "ms": 139.3842,
+          "optimum": 32.0,
+          "gap_percent": 21.78300858899107
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 0,
+          "length": 38.55634918610404,
+          "ms": 146.7718,
+          "optimum": 25.0,
+          "gap_percent": 54.22539674441617
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 1,
+          "length": 40.071067811865476,
+          "ms": 166.0311,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 234,
+          "seed": 2,
+          "length": 40.071067811865476,
+          "ms": 161.0514,
+          "optimum": 25.0,
+          "gap_percent": 60.284271247461895
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 0,
+          "length": 90.04163056034261,
+          "ms": 511.3789,
+          "optimum": 64.72792206135786,
+          "gap_percent": 39.10786518836338
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 1,
+          "length": 90.76955262170047,
+          "ms": 537.5236,
+          "optimum": 64.72792206135786,
+          "gap_percent": 40.23245259697483
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-2.scen",
+          "record_index": 136,
+          "seed": 2,
+          "length": 90.5269119345812,
+          "ms": 460.9431,
+          "optimum": 64.72792206135786,
+          "gap_percent": 39.8575901274377
+        }
+      ]
+    }
+  ],
+  "holdout": [
+    {
+      "alpha": 1,
+      "beta": 32,
+      "family_gap_percent": {
+        "random": 4.2205,
+        "maze": 14.4843
+      },
+      "mean_gap_percent": 9.3524,
+      "median_ms": 91.026,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 10,
+          "length": 15.071067811865476,
+          "ms": 51.1625,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 11,
+          "length": 15.071067811865476,
+          "ms": 56.6733,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 12,
+          "length": 15.071067811865476,
+          "ms": 46.6687,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 13,
+          "length": 15.071067811865476,
+          "ms": 45.4883,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 14,
+          "length": 15.071067811865476,
+          "ms": 56.4029,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 15,
+          "length": 15.071067811865476,
+          "ms": 56.2152,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 10,
+          "length": 34.65685424949238,
+          "ms": 100.5648,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.062676468384478
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 11,
+          "length": 35.242640687119284,
+          "ms": 96.2206,
+          "optimum": 32.071067811865476,
+          "gap_percent": 9.88920261046129
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 12,
+          "length": 34.31370849898476,
+          "ms": 101.8598,
+          "optimum": 32.071067811865476,
+          "gap_percent": 6.992722226384873
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 13,
+          "length": 34.89949493661167,
+          "ms": 120.7962,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.819248368461707
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 14,
+          "length": 34.89949493661167,
+          "ms": 91.7688,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.819248368461707
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 15,
+          "length": 34.65685424949238,
+          "ms": 93.6574,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.062676468384478
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 10,
+          "length": 25.071067811865476,
+          "ms": 80.9692,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 11,
+          "length": 25.071067811865476,
+          "ms": 75.3884,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 12,
+          "length": 26.48528137423857,
+          "ms": 82.4548,
+          "optimum": 25.071067811865476,
+          "gap_percent": 5.640819022888954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 13,
+          "length": 25.899494936611667,
+          "ms": 90.2825,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 14,
+          "length": 25.071067811865476,
+          "ms": 78.003,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 15,
+          "length": 25.899494936611667,
+          "ms": 76.716,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 10,
+          "length": 85.04163056034261,
+          "ms": 387.6186,
+          "optimum": 64.89949493661166,
+          "gap_percent": 31.03588963736017
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 11,
+          "length": 78.45584412271572,
+          "ms": 484.4857,
+          "optimum": 64.89949493661166,
+          "gap_percent": 20.88821985339755
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 12,
+          "length": 80.45584412271572,
+          "ms": 428.4583,
+          "optimum": 64.89949493661166,
+          "gap_percent": 23.969907934257705
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 13,
+          "length": 81.62741699796952,
+          "ms": 381.3538,
+          "optimum": 64.89949493661166,
+          "gap_percent": 25.775119017022053
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 14,
+          "length": 87.5269119345812,
+          "ms": 535.6354,
+          "optimum": 64.89949493661166,
+          "gap_percent": 34.865320631647556
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 15,
+          "length": 81.14213562373095,
+          "ms": 462.4708,
+          "optimum": 64.89949493661166,
+          "gap_percent": 25.027376103594847
+        }
+      ]
+    },
+    {
+      "alpha": 2,
+      "beta": 24,
+      "family_gap_percent": {
+        "random": 5.4576,
+        "maze": 15.1291
+      },
+      "mean_gap_percent": 10.2934,
+      "median_ms": 89.52,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 10,
+          "length": 15.071067811865476,
+          "ms": 50.0191,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 11,
+          "length": 15.65685424949238,
+          "ms": 56.8931,
+          "optimum": 15.071067811865476,
+          "gap_percent": 3.8868276948877734
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 12,
+          "length": 15.071067811865476,
+          "ms": 63.925,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 13,
+          "length": 15.071067811865476,
+          "ms": 48.3412,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 14,
+          "length": 15.071067811865476,
+          "ms": 52.8034,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 15,
+          "length": 15.071067811865476,
+          "ms": 49.2722,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 10,
+          "length": 35.82842712474619,
+          "ms": 96.8932,
+          "optimum": 32.071067811865476,
+          "gap_percent": 11.715728752538102
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 11,
+          "length": 36.65685424949238,
+          "ms": 97.5739,
+          "optimum": 32.071067811865476,
+          "gap_percent": 14.298826794692143
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 12,
+          "length": 34.65685424949238,
+          "ms": 99.234,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.062676468384478
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 13,
+          "length": 34.071067811865476,
+          "ms": 89.1955,
+          "optimum": 32.071067811865476,
+          "gap_percent": 6.236150326307666
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 14,
+          "length": 36.071067811865476,
+          "ms": 89.8449,
+          "optimum": 32.071067811865476,
+          "gap_percent": 12.472300652615331
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 15,
+          "length": 34.89949493661167,
+          "ms": 96.5982,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.819248368461707
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 10,
+          "length": 25.899494936611667,
+          "ms": 80.4113,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 11,
+          "length": 25.899494936611667,
+          "ms": 77.5089,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 12,
+          "length": 28.14213562373095,
+          "ms": 75.6643,
+          "optimum": 25.071067811865476,
+          "gap_percent": 12.249449584321326
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 13,
+          "length": 25.899494936611667,
+          "ms": 86.0698,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 14,
+          "length": 25.899494936611667,
+          "ms": 92.9508,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 15,
+          "length": 25.071067811865476,
+          "ms": 75.8497,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 10,
+          "length": 85.04163056034261,
+          "ms": 352.8676,
+          "optimum": 64.89949493661166,
+          "gap_percent": 31.03588963736017
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 11,
+          "length": 81.38477631085024,
+          "ms": 339.4048,
+          "optimum": 64.89949493661166,
+          "gap_percent": 25.40124756030846
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 12,
+          "length": 82.79898987322333,
+          "ms": 830.7194,
+          "optimum": 64.89949493661166,
+          "gap_percent": 27.580330099786423
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 13,
+          "length": 83.04163056034261,
+          "ms": 380.8132,
+          "optimum": 64.89949493661166,
+          "gap_percent": 27.954201556500013
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 14,
+          "length": 81.87005768508881,
+          "ms": 413.5733,
+          "optimum": 64.89949493661166,
+          "gap_percent": 26.148990473735665
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 15,
+          "length": 76.55634918610404,
+          "ms": 376.9674,
+          "optimum": 64.89949493661166,
+          "gap_percent": 17.96139440049236
+        }
+      ]
+    },
+    {
+      "alpha": 1,
+      "beta": 24,
+      "family_gap_percent": {
+        "random": 6.1731,
+        "maze": 15.7806
+      },
+      "mean_gap_percent": 10.9769,
+      "median_ms": 99.892,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 10,
+          "length": 15.071067811865476,
+          "ms": 68.5161,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 11,
+          "length": 15.071067811865476,
+          "ms": 60.9822,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 12,
+          "length": 15.071067811865476,
+          "ms": 64.9889,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 13,
+          "length": 15.071067811865476,
+          "ms": 53.2059,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 14,
+          "length": 15.071067811865476,
+          "ms": 54.1038,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 15,
+          "length": 15.071067811865476,
+          "ms": 67.6446,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 10,
+          "length": 35.82842712474619,
+          "ms": 113.7106,
+          "optimum": 32.071067811865476,
+          "gap_percent": 11.715728752538102
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 11,
+          "length": 36.071067811865476,
+          "ms": 99.7755,
+          "optimum": 32.071067811865476,
+          "gap_percent": 12.472300652615331
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 12,
+          "length": 37.48528137423857,
+          "ms": 105.2659,
+          "optimum": 32.071067811865476,
+          "gap_percent": 16.881924836846164
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 13,
+          "length": 36.071067811865476,
+          "ms": 104.4785,
+          "optimum": 32.071067811865476,
+          "gap_percent": 12.472300652615331
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 14,
+          "length": 35.242640687119284,
+          "ms": 91.5732,
+          "optimum": 32.071067811865476,
+          "gap_percent": 9.88920261046129
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 15,
+          "length": 35.48528137423857,
+          "ms": 99.9215,
+          "optimum": 32.071067811865476,
+          "gap_percent": 10.645774510538498
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 10,
+          "length": 25.071067811865476,
+          "ms": 92.6753,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 11,
+          "length": 25.071067811865476,
+          "ms": 113.2677,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 12,
+          "length": 25.071067811865476,
+          "ms": 99.6196,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 13,
+          "length": 26.48528137423857,
+          "ms": 125.8724,
+          "optimum": 25.071067811865476,
+          "gap_percent": 5.640819022888954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 14,
+          "length": 25.071067811865476,
+          "ms": 99.8622,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 15,
+          "length": 25.071067811865476,
+          "ms": 93.7067,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 10,
+          "length": 81.62741699796952,
+          "ms": 363.9757,
+          "optimum": 64.89949493661166,
+          "gap_percent": 25.775119017022053
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 11,
+          "length": 86.11269837220809,
+          "ms": 826.5236,
+          "optimum": 64.89949493661166,
+          "gap_percent": 32.686238092169575
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 12,
+          "length": 86.45584412271572,
+          "ms": 398.9705,
+          "optimum": 64.89949493661166,
+          "gap_percent": 33.214972176838174
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 13,
+          "length": 89.62741699796952,
+          "ms": 400.4308,
+          "optimum": 64.89949493661166,
+          "gap_percent": 38.10187134046268
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 14,
+          "length": 83.76955262170047,
+          "ms": 448.9423,
+          "optimum": 64.89949493661166,
+          "gap_percent": 29.075815926640857
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 15,
+          "length": 81.04163056034261,
+          "ms": 446.3542,
+          "optimum": 64.89949493661166,
+          "gap_percent": 24.872513475639877
+        }
+      ]
+    },
+    {
+      "alpha": 0,
+      "beta": 48,
+      "family_gap_percent": {
+        "random": 4.9554,
+        "maze": 17.2516
+      },
+      "mean_gap_percent": 11.1035,
+      "median_ms": 86.557,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 10,
+          "length": 15.071067811865476,
+          "ms": 50.6825,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 11,
+          "length": 15.071067811865476,
+          "ms": 52.1602,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 12,
+          "length": 15.071067811865476,
+          "ms": 47.0891,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 13,
+          "length": 15.071067811865476,
+          "ms": 46.4547,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 14,
+          "length": 15.071067811865476,
+          "ms": 51.5171,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 15,
+          "length": 15.071067811865476,
+          "ms": 52.2006,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 10,
+          "length": 36.31370849898476,
+          "ms": 94.405,
+          "optimum": 32.071067811865476,
+          "gap_percent": 13.22887255269254
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 11,
+          "length": 34.071067811865476,
+          "ms": 95.694,
+          "optimum": 32.071067811865476,
+          "gap_percent": 6.236150326307666
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 12,
+          "length": 35.242640687119284,
+          "ms": 89.6284,
+          "optimum": 32.071067811865476,
+          "gap_percent": 9.88920261046129
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 13,
+          "length": 35.48528137423857,
+          "ms": 96.6965,
+          "optimum": 32.071067811865476,
+          "gap_percent": 10.645774510538498
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 14,
+          "length": 34.89949493661167,
+          "ms": 94.5087,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.819248368461707
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 15,
+          "length": 35.48528137423857,
+          "ms": 89.8885,
+          "optimum": 32.071067811865476,
+          "gap_percent": 10.645774510538498
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 10,
+          "length": 25.071067811865476,
+          "ms": 76.7729,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 11,
+          "length": 25.071067811865476,
+          "ms": 65.8456,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 12,
+          "length": 25.071067811865476,
+          "ms": 83.4861,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 13,
+          "length": 25.899494936611667,
+          "ms": 81.9734,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 14,
+          "length": 25.071067811865476,
+          "ms": 68.8694,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 15,
+          "length": 25.65685424949238,
+          "ms": 74.1364,
+          "optimum": 25.071067811865476,
+          "gap_percent": 2.3365037421727575
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 10,
+          "length": 88.11269837220809,
+          "ms": 383.0236,
+          "optimum": 64.89949493661166,
+          "gap_percent": 35.76792617302973
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 11,
+          "length": 83.5269119345812,
+          "ms": 394.8007,
+          "optimum": 64.89949493661166,
+          "gap_percent": 28.701944469927266
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 12,
+          "length": 87.2842712474619,
+          "ms": 381.5336,
+          "optimum": 64.89949493661166,
+          "gap_percent": 34.49144917493394
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 13,
+          "length": 90.94112549695429,
+          "ms": 369.3666,
+          "optimum": 64.89949493661166,
+          "gap_percent": 40.1260912519857
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 14,
+          "length": 82.698484809835,
+          "ms": 367.8965,
+          "optimum": 64.89949493661166,
+          "gap_percent": 27.425467471831453
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 15,
+          "length": 87.5269119345812,
+          "ms": 371.0818,
+          "optimum": 64.89949493661166,
+          "gap_percent": 34.865320631647556
+        }
+      ]
+    },
+    {
+      "alpha": 2,
+      "beta": 16,
+      "family_gap_percent": {
+        "random": 7.5364,
+        "maze": 16.3898
+      },
+      "mean_gap_percent": 11.9631,
+      "median_ms": 112.414,
+      "runs": [
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 10,
+          "length": 15.071067811865476,
+          "ms": 54.1543,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 11,
+          "length": 15.65685424949238,
+          "ms": 65.3145,
+          "optimum": 15.071067811865476,
+          "gap_percent": 3.8868276948877734
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 12,
+          "length": 15.071067811865476,
+          "ms": 49.0975,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 13,
+          "length": 15.071067811865476,
+          "ms": 57.9916,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 14,
+          "length": 15.071067811865476,
+          "ms": 44.2683,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 58,
+          "seed": 15,
+          "length": 15.071067811865476,
+          "ms": 57.9185,
+          "optimum": 15.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 10,
+          "length": 37.242640687119284,
+          "ms": 111.1926,
+          "optimum": 32.071067811865476,
+          "gap_percent": 16.125352936768934
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 11,
+          "length": 36.65685424949238,
+          "ms": 116.0244,
+          "optimum": 32.071067811865476,
+          "gap_percent": 14.298826794692143
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 12,
+          "length": 34.65685424949238,
+          "ms": 113.5193,
+          "optimum": 32.071067811865476,
+          "gap_percent": 8.062676468384478
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 13,
+          "length": 36.65685424949238,
+          "ms": 107.6461,
+          "optimum": 32.071067811865476,
+          "gap_percent": 14.298826794692143
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 14,
+          "length": 38.071067811865476,
+          "ms": 116.4988,
+          "optimum": 32.071067811865476,
+          "gap_percent": 18.708450978922976
+        },
+        {
+          "family": "random",
+          "file": "random-32-32-20-random-3.scen",
+          "record_index": 67,
+          "seed": 15,
+          "length": 36.89949493661167,
+          "ms": 111.3083,
+          "optimum": 32.071067811865476,
+          "gap_percent": 15.055398694769352
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 10,
+          "length": 26.48528137423857,
+          "ms": 150.816,
+          "optimum": 25.071067811865476,
+          "gap_percent": 5.640819022888954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 11,
+          "length": 26.48528137423857,
+          "ms": 83.2481,
+          "optimum": 25.071067811865476,
+          "gap_percent": 5.640819022888954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 12,
+          "length": 26.48528137423857,
+          "ms": 114.268,
+          "optimum": 25.071067811865476,
+          "gap_percent": 5.640819022888954
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 13,
+          "length": 27.071067811865476,
+          "ms": 110.026,
+          "optimum": 25.071067811865476,
+          "gap_percent": 7.97732276506169
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 14,
+          "length": 25.899494936611667,
+          "ms": 117.0978,
+          "optimum": 25.071067811865476,
+          "gap_percent": 3.304315280716197
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 252,
+          "seed": 15,
+          "length": 25.071067811865476,
+          "ms": 95.1211,
+          "optimum": 25.071067811865476,
+          "gap_percent": 0.0
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 10,
+          "length": 83.62741699796952,
+          "ms": 378.8131,
+          "optimum": 64.89949493661166,
+          "gap_percent": 28.85680709788221
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 11,
+          "length": 80.45584412271572,
+          "ms": 421.4895,
+          "optimum": 64.89949493661166,
+          "gap_percent": 23.969907934257705
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 12,
+          "length": 82.94112549695429,
+          "ms": 392.5976,
+          "optimum": 64.89949493661166,
+          "gap_percent": 27.79933892854507
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 13,
+          "length": 85.62741699796952,
+          "ms": 412.3834,
+          "optimum": 64.89949493661166,
+          "gap_percent": 31.938495178742365
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 14,
+          "length": 84.45584412271572,
+          "ms": 455.0816,
+          "optimum": 64.89949493661166,
+          "gap_percent": 30.13328409597802
+        },
+        {
+          "family": "maze",
+          "file": "maze-32-32-2-random-3.scen",
+          "record_index": 151,
+          "seed": 15,
+          "length": 81.62741699796952,
+          "ms": 453.2058,
+          "optimum": 64.89949493661166,
+          "gap_percent": 25.775119017022053
+        }
+      ]
+    }
+  ]
+}
