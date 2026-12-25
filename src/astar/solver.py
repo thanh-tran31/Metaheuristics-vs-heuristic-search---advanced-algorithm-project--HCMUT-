@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 import heapq
 import math
 import time
 from typing import Iterator
 
+from .heap import BinaryMinHeap
 from .heuristics import (
     EPSILON,
     SQRT2,
@@ -131,7 +133,11 @@ class AStarSolver:
         heuristic: str | HeuristicFn = "octile",
         weight: float = 1.0,
         tie_breaking: str = "high_g",
+        *, open_list: str = "heapq",
     ) -> None:
+        if open_list not in ("heapq", "heap"):
+            raise ValueError("open_list must be 'heapq' or 'heap'")
+        self.open_list = open_list
         if weight < 0.0:
             raise ValueError("Heuristic weight must be non-negative.")
         if tie_breaking not in ("high_g", "low_g", "fifo"):
@@ -189,9 +195,13 @@ class AStarSolver:
         # Heap entry: (f_rounded, tie_breaker, push_order, node_idx, g_val)
         # Rounding f to 12 decimal places prevents IEEE-754 addition-order drift
         # (1e-16) from overriding intentional tie-breaking between equal-cost paths.
-        open_heap: list[tuple[float, float, int, int, float]] = [
-            (round(f_start, 12), 0.0, 0, start_idx, 0.0)
-        ]
+        if self.open_list == "heap":
+            open_heap = BinaryMinHeap()
+            push, pop = open_heap.push, open_heap.pop
+        else:
+            open_heap = []
+            push, pop = partial(heapq.heappush, open_heap), partial(heapq.heappop, open_heap)
+        push((round(f_start, 12), 0.0, 0, start_idx, 0.0))
 
         expanded_nodes = 0
         evaluated_nodes = 0
@@ -203,7 +213,7 @@ class AStarSolver:
         tie_mode = self.tie_breaking
 
         while open_heap:
-            _, _, _, u_idx, g_u = heapq.heappop(open_heap)
+            _, _, _, u_idx, g_u = pop()
 
             if closed[u_idx]:
                 continue
@@ -269,10 +279,7 @@ class AStarSolver:
                         tie_val = 0.0
                     push_order += 1
                     generated_nodes += 1
-                    heapq.heappush(
-                        open_heap,
-                        (round(f_v, 12), tie_val, push_order, v_idx, tentative_g),
-                    )
+                    push((round(f_v, 12), tie_val, push_order, v_idx, tentative_g))
 
         runtime_ms = (time.perf_counter() - t0) * 1000.0
         return AStarResult(
@@ -311,10 +318,11 @@ def solve_with_stats(
     heuristic: str | HeuristicFn = "octile",
     weight: float = 1.0,
     tie_breaking: str = "high_g",
+    open_list: str = "heapq",
 ) -> AStarResult:
     """Execute A* and return full `AStarResult` (path, cost, expanded/evaluated nodes, runtime)."""
     global _LAST_STATS
-    solver = AStarSolver(heuristic=heuristic, weight=weight, tie_breaking=tie_breaking)
+    solver = AStarSolver(heuristic=heuristic, weight=weight, tie_breaking=tie_breaking, open_list=open_list)
     result = solver.solve_with_stats(grid, start, goal)
     _LAST_STATS = result
     return result
@@ -328,6 +336,7 @@ def solve(
     heuristic: str | HeuristicFn = "octile",
     weight: float = 1.0,
     tie_breaking: str = "high_g",
+    open_list: str = "heapq",
 ) -> list[Point] | None:
     """Find an optimal 8-connected path from `start` to `goal` on `grid`.
 
@@ -344,6 +353,7 @@ def solve(
         heuristic=heuristic,
         weight=weight,
         tie_breaking=tie_breaking,
+        open_list=open_list,
     )
     return result.path
 
