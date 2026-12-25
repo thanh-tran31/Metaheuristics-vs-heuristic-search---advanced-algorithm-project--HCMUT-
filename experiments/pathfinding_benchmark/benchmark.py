@@ -146,7 +146,13 @@ def records(dataset, verify=False):
             yield describe(mp, sp, parser, s["scenario_index"], s["id"], s["family"], s)
         return
 
-    for family, stem in (("random","random-32-32-20"), ("maze","maze-32-32-2")):
+    yield from movingai_records(verify=verify)
+
+
+def movingai_records(families=("random", "maze"), verify=False):
+    stems = {"random": "random-32-32-20", "maze": "maze-32-32-2"}
+    for family in families:
+        stem = stems[family]
         folder = ROOT / "data/movingai" / family
         mp = folder / "map" / (stem + ".map")
         files = sorted((folder / "scenarios").glob("*.scen"))
