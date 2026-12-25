@@ -1,0 +1,314 @@
+{
+ "random": {
+  "start": [
+   2,
+   24
+  ],
+  "goal": [
+   12,
+   24
+  ],
+  "cases": {
+   "D01": [
+    {
+     "distance": 1,
+     "position": [
+      2,
+      24
+     ],
+     "add": [
+      [
+       2,
+       25
+      ]
+     ]
+    }
+   ],
+   "D02": [
+    {
+     "distance": 1,
+     "position": [
+      3,
+      24
+     ],
+     "add": [
+      [
+       7,
+       24
+      ]
+     ]
+    }
+   ],
+   "D03": [
+    {
+     "distance": 1,
+     "position": [
+      3,
+      24
+     ],
+     "remove": [
+      [
+       7,
+       24
+      ]
+     ]
+    }
+   ],
+   "D04": [
+    {
+     "distance": 1,
+     "position": [
+      3,
+      24
+     ],
+     "add": [
+      [
+       7,
+       24
+      ]
+     ]
+    },
+    {
+     "distance": 2,
+     "position": [
+      4,
+      24
+     ],
+     "remove": [
+      [
+       7,
+       24
+      ]
+     ],
+     "add": [
+      [
+       8,
+       24
+      ]
+     ]
+    },
+    {
+     "distance": 3,
+     "position": [
+      5,
+      24
+     ],
+     "remove": [
+      [
+       8,
+       24
+      ]
+     ]
+    }
+   ],
+   "D05": [
+    {
+     "distance": 1,
+     "position": [
+      2,
+      24
+     ],
+     "goal": [
+      12,
+      25
+     ]
+    }
+   ],
+   "D06": [
+    {
+     "distance": 1,
+     "position": [
+      3,
+      24
+     ],
+     "goal": [
+      2,
+      11
+     ]
+    }
+   ],
+   "D07": [
+    {
+     "distance": 1,
+     "position": [
+      3,
+      24
+     ],
+     "ring": "close"
+    },
+    {
+     "distance": 1,
+     "position": [
+      3,
+      24
+     ],
+     "ring": "open"
+    }
+   ]
+  },
+  "initial_blocks": {
+   "D03": [
+    [
+     7,
+     24
+    ]
+   ]
+  }
+ },
+ "maze": {
+  "start": [
+   8,
+   1
+  ],
+  "goal": [
+   18,
+   1
+  ],
+  "cases": {
+   "D01": [
+    {
+     "distance": 1,
+     "position": [
+      8,
+      1
+     ],
+     "add": [
+      [
+       8,
+       2
+      ]
+     ]
+    }
+   ],
+   "D02": [
+    {
+     "distance": 1,
+     "position": [
+      9,
+      1
+     ],
+     "add": [
+      [
+       13,
+       1
+      ]
+     ]
+    }
+   ],
+   "D03": [
+    {
+     "distance": 1,
+     "position": [
+      9,
+      1
+     ],
+     "remove": [
+      [
+       13,
+       1
+      ]
+     ]
+    }
+   ],
+   "D04": [
+    {
+     "distance": 1,
+     "position": [
+      9,
+      1
+     ],
+     "add": [
+      [
+       13,
+       1
+      ]
+     ]
+    },
+    {
+     "distance": 2,
+     "position": [
+      10,
+      1
+     ],
+     "remove": [
+      [
+       13,
+       1
+      ]
+     ],
+     "add": [
+      [
+       14,
+       1
+      ]
+     ]
+    },
+    {
+     "distance": 3,
+     "position": [
+      11,
+      1
+     ],
+     "remove": [
+      [
+       14,
+       1
+      ]
+     ]
+    }
+   ],
+   "D05": [
+    {
+     "distance": 1,
+     "position": [
+      8,
+      1
+     ],
+     "goal": [
+      18,
+      2
+     ]
+    }
+   ],
+   "D06": [
+    {
+     "distance": 1,
+     "position": [
+      9,
+      1
+     ],
+     "goal": [
+      3,
+      10
+     ]
+    }
+   ],
+   "D07": [
+    {
+     "distance": 1,
+     "position": [
+      9,
+      1
+     ],
+     "ring": "close"
+    },
+    {
+     "distance": 1,
+     "position": [
+      9,
+      1
+     ],
+     "ring": "open"
+    }
+   ]
+  },
+  "initial_blocks": {
+   "D03": [
+    [
+     13,
+     1
+    ]
+   ]
+  }
+ }
+}
